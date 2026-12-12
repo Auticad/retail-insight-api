@@ -1,5 +1,6 @@
 package io.github.auticad.retailapi.web;
 
+import io.github.auticad.retailapi.activity.ActivityLog;
 import io.github.auticad.retailapi.data.AnalyticsRepository;
 import io.github.auticad.retailapi.data.SalesRepository;
 import io.github.auticad.retailapi.data.SalesStore;
@@ -23,6 +24,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,7 +53,10 @@ public class DataController {
     private final AnalyticsRepository analytics;
     private final WeatherClient weather = WeatherClient.openMeteo();
 
-    public DataController(SalesStore store, SalesRepository sales, AnalyticsRepository analytics) {
+    private final ActivityLog activity;
+
+    public DataController(SalesStore store, SalesRepository sales, AnalyticsRepository analytics, ActivityLog activity) {
+        this.activity = activity;
         this.store = store;
         this.sales = sales;
         this.analytics = analytics;
@@ -111,11 +116,12 @@ public class DataController {
     /** Voce 13 (cambio) */
     @PostMapping("/source")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResultView changeSource(@RequestBody SourceRequest request) throws DataImportException {
+    public ResultView changeSource(@RequestBody SourceRequest request, Authentication auth) throws DataImportException {
         if (request.source() == null) {
             throw ApiException.badRequest("source deve essere CSV oppure DATABASE");
         }
         store.switchTo(request.source());
+        activity.record(auth.getName(), ActivityLog.SOURCE, request.source().name());
         return source();
     }
 
@@ -125,12 +131,13 @@ public class DataController {
     /** Voce 14: copia il CSV nella tabella sales in una sola transazione (o tutte le righe o nessuna). */
     @PostMapping("/source/import")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResultView importCsv(@RequestBody ImportRequest request) throws DataImportException {
+    public ResultView importCsv(@RequestBody ImportRequest request, Authentication auth) throws DataImportException {
         ImportResult csv = store.readCsv();
         if (csv.sales().isEmpty()) {
             throw new ApiException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY, "Nessuna vendita valida in " + store.csvFile());
         }
         int written = sales.insertAll(csv.sales(), request.replace());
+        activity.record(auth.getName(), ActivityLog.IMPORT, written + " vendite, " + (request.replace() ? "sostituzione" : "aggiunta"));
         List<String> notes = new ArrayList<>();
         csv.errors().stream().limit(5).forEach(e -> notes.add("Riga scartata: " + e));
         if (csv.errors().size() > 5) {
@@ -140,7 +147,7 @@ public class DataController {
                 Pair.integer("Vendite scritte", written), Pair.integer("Righe scartate", csv.errors().size()),
                 Pair.text("Modalità", request.replace() ? "sostituzione" : "aggiunta"),
                 Pair.integer("Vendite nel database ora", sales.count())), notes.toArray(String[]::new))
-                .withNotes(List.of("La sorgente in uso non cambia da sola: usa la voce 13 per ricaricare i dati dal database."));
+                .withNotes(List.of("La sorgente in uso non cambia da sola: usa «Sorgente dei dati» per ricaricare i dati dal database."));
     }
 
     /** Voce 15 */

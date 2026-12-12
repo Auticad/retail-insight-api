@@ -11,8 +11,8 @@ flowchart TB
     subgraph FE["Interfaccia (frontend/)"]
         direction LR
         LOGIN["Login"]
-        HOME["Home: 21 tasti"]
-        ITEM["Pagina di una voce<br/>moduli generati da /api/menu"]
+        HOME["Home: schede per gruppo,<br/>bacheca, ricerca"]
+        ITEM["Pagina di una funzione<br/>moduli generati da /api/menu"]
         CHAT["Chat: Markdown, voce, quota"]
     end
 
@@ -20,16 +20,17 @@ flowchart TB
         direction TB
         SEC["security<br/>SecurityConfig · UserBootstrap · LoginAttemptService"]
         WEB["web<br/>controller REST · ApiExceptionHandler"]
-        AIP["ai<br/>ChatService · QuestionRouter · SalesTools · DocTools<br/>UsageLimiter · NumberGuard · MarkdownSanitizer · ModelGateway"]
+        AIP["ai<br/>ChatService · QuestionRouter · SalesTools · DocTools<br/>BriefingService · OutlierService · DocSearchService · NoticeDraftService<br/>UsageLimiter · NumberGuard · MarkdownSanitizer · ModelGateway"]
         DAT["data<br/>SalesStore · SalesRepository · AnalyticsRepository"]
-        DOMN["domain<br/>prodotti · KPI · promozioni · meteo"]
+        DOMN["domain<br/>prodotti · KPI · promozioni · meteo<br/>calcolatrice · riordino · anomalie · LFL"]
+        ACT["activity · board<br/>registro attività · bacheca"]
         RAG["rag<br/>Chunker · DocIndexer"]
     end
 
     subgraph DB["PostgreSQL 16 + pgvector"]
         direction LR
         T1[("sales · stores · products<br/>categories")]
-        T2[("app_user · usage_counter<br/>chat_conversation · agent_memory")]
+        T2[("app_user · usage_counter<br/>chat_conversation · agent_memory<br/>board_notice · activity_log")]
         T3[("doc_chunks (vector 1536)")]
         V1[/"v_sales_enriched"/]
     end
@@ -39,6 +40,7 @@ flowchart TB
     FE -->|"fetch /api, cookie + X-XSRF-TOKEN"| SEC --> WEB
     WEB --> DAT --> T1
     WEB --> DOMN
+    WEB --> ACT --> T2
     WEB --> AIP
     AIP --> RAG --> T3
     AIP -->|"utente agent_ro"| V1
@@ -82,9 +84,9 @@ Tutte le funzioni restituiscono lo stesso formato (`ResultView`: tabella, coppie
 ## Interfaccia
 
 - **Vite + React 19**, componenti **Tabler** (`@tabler/core`, `@tabler/icons-react`), `react-router-dom` con `HashRouter` (nessuna configurazione del server per i percorsi).
-- `GET /api/menu` descrive le 21 voci come dati (titolo, gruppo, parametri, azioni, se riservata); la pagina `ItemPage` costruisce il modulo da quella descrizione.
+- `GET /api/menu` descrive le 29 funzioni come dati (nome breve `key`, titolo, gruppo, se usa l'AI, parametri, azioni, se riservata); la pagina `ItemPage` costruisce il modulo da quella descrizione e la home (`Home`) ne ricava le schede, raggruppate e filtrabili. Il numero di ogni funzione resta nei dati (`id`, usato da test e documentazione) ma non è mostrato: l'indirizzo di una funzione è `#/voce/<key>`, per esempio `#/voce/anomalie`. Un'icona a scintille segna le funzioni AI, un lucchetto quelle riservate, entrambe con descrizione al passaggio e `aria-label`.
 - Il Markdown delle risposte è mostrato con `react-markdown` + `remark-gfm`, **senza HTML** e con i link disattivati: seconda difesa, indipendente da `MarkdownSanitizer` lato server.
-- Voce: `SpeechRecognition` (dettatura, `it-IT`) e `speechSynthesis` (lettura) del browser.
+- Audio: `SpeechRecognition` (dettatura, `it-IT`) e `speechSynthesis` (lettura) del browser.
 
 ## Moduli del codice
 
@@ -94,6 +96,7 @@ Tutte le funzioni restituiscono lo stesso formato (`ResultView`: tabella, coppie
 | `ai` | tutto ciò che parla con il modello: router, strumenti, quote, controlli sull'output |
 | `security` | catena di filtri, utenti da database, blocco dopo i tentativi |
 | `data` | `SalesStore` sceglie la sorgente (CSV o database); repository con SQL parametrizzato |
-| `domain` | logica del corso: prodotti, KPI, sconti, promozioni, meteo (riusata dall'agente a riga di comando) |
+| `domain` | logica del corso: prodotti, KPI, sconti, promozioni, meteo (riusata dall'agente a riga di comando); dalla 1.1 anche `CommercialCalculator`, `ReorderPlanner`, `RevenueOutliers`, `LikeForLike`, tutte funzioni pure e testate senza database |
+| `activity`, `board` | registro delle attività (90 giorni) e bacheca degli avvisi, su tabelle non leggibili dal chatbot |
 | `rag` | divisione dei documenti in frammenti, filtro dei contenuti, indicizzazione idempotente |
 | `config` | `DataSource`, `VectorStore`, proprietà tipizzate (`AppProperties`) |

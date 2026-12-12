@@ -111,7 +111,7 @@ public class ChatService {
         }
         Period period = period();
         if (route != Route.POLICY && period == null) {
-            String msg = "Il database delle vendite è vuoto: un amministratore deve importare il CSV (voce 14) e ricaricare la sorgente (voce 13).";
+            String msg = "Il database delle vendite è vuoto: un amministratore deve usare «Importa il CSV nel database» e poi «Sorgente dei dati».";
             remember(id, mode, prior, question, msg);
             return new Reply(id, route, msg, remaining, limit, List.of(), List.of());
         }

@@ -142,6 +142,40 @@ def chat(body):
         return {"content": json.dumps({"sintesi": s, "tendenza": trend,
                                        "daVerificare": ["Le variazioni dei singoli negozi rispetto al mese precedente."]})}
 
+    # --- briefing del giorno (dati tra <briefing> e </briefing>)
+    brief = re.search(r"<briefing>(.*?)</briefing>", question, re.S)
+    if brief:
+        facts = {}
+        for line in brief.group(1).splitlines():
+            if ": " in line:
+                k, v = line.split(": ", 1)
+                facts[k.strip()] = v.strip()
+        md = ["%s: fatturato di %s euro, %s sulla media degli stessi giorni della settimana e %s sull'anno prima." % (
+            facts.get("Giorno", "Ultimo giorno").capitalize(), facts.get("Fatturato del giorno in euro", "n.d."),
+            facts.get("Variazione sulla media", "n.d."), facts.get("Variazione sull'anno prima", "n.d.")), ""]
+        md.append("- Negozio migliore: %s." % facts.get("Negozio migliore", "n.d."))
+        md.append("- Prodotto più venduto: %s." % facts.get("Prodotto più venduto per fatturato", "n.d."))
+        urgent = [l for l in brief.group(1).splitlines() if "pezzi in magazzino" in l]
+        md.append("- Da riordinare: " + "; ".join(l.replace(" | ", ", ") for l in urgent) + "." if urgent else "- Nessun prodotto da riordinare con urgenza.")
+        return {"content": "\n".join(md) + "\n\n*(testo composto dal server di prova, non da un modello)*"}
+
+    # --- anomalie di incasso (tabella tra <anomalie> e </anomalie>)
+    anom = re.search(r"<anomalie>(.*?)</anomalie>", question, re.S)
+    if anom:
+        rows = [r.split(" | ") for r in anom.group(1).splitlines() if " | " in r and not r.startswith("negozio")]
+        s = "Nel periodo ci sono giorni in cui l'incasso si discosta dal solito."
+        if rows:
+            r = rows[0]
+            s += " Il caso più forte è %s il %s: %s euro contro %s euro abituali (%s)." % (r[0], r[1], r[3], r[4], r[5])
+        s += " Sono segnali statistici da verificare, per esempio chiusure, errori di cassa o promozioni."
+        return {"content": s}
+
+    # --- bozza di avviso (argomento tra <argomento> e </argomento>)
+    if "bozza di un avviso" in system:
+        topic = re.search(r"<argomento>(.*?)</argomento>", question, re.S)
+        t = " ".join((topic.group(1) if topic else "").split())
+        return {"content": json.dumps({"title": "Avviso per i negozi", "body": t[:380]})}
+
     # --- chat con strumenti
     results = tool_results(messages)
     if tools and not results and not any(m.get("role") == "tool" for m in messages[-4:]):

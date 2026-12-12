@@ -1,5 +1,6 @@
 package io.github.auticad.retailapi.web;
 
+import io.github.auticad.retailapi.activity.ActivityLog;
 import io.github.auticad.retailapi.data.SalesStore;
 import io.github.auticad.retailapi.domain.model.PerishableProduct;
 import io.github.auticad.retailapi.domain.model.Product;
@@ -17,6 +18,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +45,10 @@ public class CatalogController {
 
     private final SalesStore store;
 
-    public CatalogController(SalesStore store) {
+    private final ActivityLog activity;
+
+    public CatalogController(SalesStore store, ActivityLog activity) {
+        this.activity = activity;
         this.store = store;
     }
 
@@ -120,7 +125,7 @@ public class CatalogController {
     /** Voce 10: modifica le scorte in memoria, riservata agli amministratori. */
     @PostMapping("/pos/sale")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResultView sell(@Valid @RequestBody SaleRequest request) {
+    public ResultView sell(@Valid @RequestBody SaleRequest request, Authentication auth) {
         synchronized (store.products()) {              // Product.sell non è thread-safe: una vendita alla volta
             Product p = product(request.sku());
             BigDecimal price = p.priceOn(store.today());
@@ -128,6 +133,7 @@ public class CatalogController {
                 throw new ApiException(org.springframework.http.HttpStatus.CONFLICT, "Prodotto scaduto: non vendibile.");
             }
             p.sell(request.quantity());                // InsufficientStockException -> 409
+            activity.record(auth.getName(), ActivityLog.SALE, request.quantity() + " x " + p.getSku());
             return ResultView.pairs("Vendita registrata", List.of(
                     Pair.text("Prodotto", p.getSku() + " " + p.getName()),
                     Pair.eur("Incasso", price.multiply(BigDecimal.valueOf(request.quantity()))),

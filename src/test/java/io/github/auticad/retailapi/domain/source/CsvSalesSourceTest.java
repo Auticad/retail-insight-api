@@ -86,8 +86,14 @@ class CsvSalesSourceTest {
         assumeTrue(Files.exists(f), "data/sales.csv non presente: test saltato");
         ImportResult res = new CsvSalesSource(f).read();
         assertTrue(res.errors().isEmpty(), () -> res.errors().toString());
-        assertEquals(5019, res.sales().size());
+        assertEquals(54872, res.sales().size());
         List<Sale> sales = res.sales();
-        assertEquals(0, new BigDecimal("866593.63").compareTo(KpiCalculator.fatturatoTotale(sales)));
+        assertEquals(0, new BigDecimal("10174365.37").compareTo(KpiCalculator.fatturatoTotale(sales)));
+        // le righe di settembre-novembre 2026 sono quelle originali: le cifre citate nei test e nelle guide restano valide
+        List<Sale> anchor = sales.stream().filter(s -> !s.date().isBefore(LocalDate.of(2026, 9, 1))).toList();
+        assertEquals(5019, anchor.size());
+        assertEquals(0, new BigDecimal("866593.63").compareTo(KpiCalculator.fatturatoTotale(anchor)));
+        assertEquals(LocalDate.of(2023, 12, 1), sales.stream().map(Sale::date).min(java.util.Comparator.naturalOrder()).orElseThrow());
+        assertEquals(LocalDate.of(2026, 11, 30), sales.stream().map(Sale::date).max(java.util.Comparator.naturalOrder()).orElseThrow());
     }
 }

@@ -2,7 +2,7 @@
 """
 Prova di fumo end-to-end contro un'applicazione già avviata (stdlib, nessuna dipendenza).
 Uso:  ADMIN_PASSWORD=... USER_PASSWORD=... python3 tools/smoke_test.py [http://localhost:8080] [--skip-ai]
-Controlla: login e CSRF, ruoli, le 21 voci del menu, quota delle domande, rifiuto delle domande fuori ambito.
+Controlla: login e CSRF, ruoli, le 29 voci del menu, quota delle domande, rifiuto delle domande fuori ambito.
 Con --skip-ai salta le chiamate che richiedono il modello (utile senza chiave OpenAI).
 """
 import http.cookiejar
@@ -93,9 +93,12 @@ def main():
     s, _ = user.call("POST", "/api/docs/index", body={})
     check("USER non può indicizzare i documenti (403)", s == 403, s)
 
-    print("== menu e voci 1-15")
+    print("== menu e funzioni")
     s, menu = admin.call("GET", "/api/menu")
-    check("il menu contiene 21 voci", s == 200 and len(menu["items"]) == 21, s)
+    check("il menu contiene 29 voci", s == 200 and len(menu["items"]) == 29, s)
+    keys = [i["key"] for i in menu["items"]]
+    check("ogni voce ha un nome breve unico", len(set(keys)) == 29 and all(keys), keys)
+    check("i gruppi sono i cinque previsti", {i["group"] for i in menu["items"]} == {"Analisi", "Prodotti", "Operazioni", "Intelligenza artificiale", "Amministrazione"})
     p_from, p_to = menu["periodFrom"], menu["periodTo"]
     last_month = p_to[:7]
     cases = [
@@ -111,6 +114,15 @@ def main():
         ("13 sorgente", "/api/source"),
         ("15 analisi DB", "/api/db/analysis?type=month-over-month"),
         ("15 analisi DB top-margin", f"/api/db/analysis?type=top-margin&from={p_from}&to={p_to}&limit=3"),
+        ("LFL anno su anno", f"/api/reports/lfl?from={last_month}-01&to={p_to}"),
+        ("soglia di riordino", "/api/reports/reorder?days=30&target=14"),
+        ("anomalie senza AI", "/api/reports/outliers?days=60"),
+        ("calcolatrice: margine", "/api/calc/margin?cost=60&price=100"),
+        ("calcolatrice: prezzo", "/api/calc/price?cost=60&margin=40"),
+        ("calcolatrice: IVA", "/api/calc/vat?amount=100&rate=22&base=NET"),
+        ("calcolatrice: sconto", "/api/calc/discount?price=80&pct=25"),
+        ("bacheca", "/api/board"),
+        ("registro attività", "/api/admin/activity?limit=20"),
     ]
     for name, path in cases:
         s, b = admin.call("GET", path)
@@ -119,6 +131,18 @@ def main():
     check("SKU inesistente: 404", s == 404, s)
     s, b = admin.call("GET", "/api/discount?amount=-5")
     check("importo negativo: 400", s == 400, s)
+    s, b = admin.call("GET", "/api/calc/vat?amount=10&rate=7")
+    check("calcolatrice: aliquota IVA non ammessa: 400", s == 400, s)
+    s, b = user.call("GET", "/api/admin/activity")
+    check("USER non legge il registro attività (403)", s == 403, s)
+    s, b = user.call("POST", "/api/board", body={"title": "Prova", "body": "Testo di prova", "level": "INFO"})
+    check("USER non pubblica avvisi (403)", s == 403, s)
+    s, b = admin.call("POST", "/api/board", body={"title": "Inventario di dicembre", "body": "Sabato si conta il magazzino.", "level": "IMPORTANTE"})
+    check("bacheca: l'amministratore pubblica un avviso", s == 200, (s, b))
+    s, b = user.call("GET", "/api/board/latest")
+    check("bacheca: l'utente vede l'avviso", s == 200 and any(n["title"] == "Inventario di dicembre" for n in b), (s, b))
+    s, b = admin.call("GET", "/api/admin/activity?limit=50")
+    check("registro attività: contiene la pubblicazione", s == 200 and "Avviso pubblicato" in json.dumps(b, ensure_ascii=False), s)
     s, raw = admin.call("GET", f"/api/reports/export?kind=stores&from={p_from}&to={p_to}")
     check("voce 11 export CSV con BOM e separatore ;", s == 200 and raw.startswith(b"\xef\xbb\xbf") and b";" in raw, s)
     s, b = admin.call("POST", "/api/pos/sale", body={"sku": "GI-06", "quantity": 1})
@@ -140,6 +164,17 @@ def main():
         check("voce 18 report mensile", s == 200 and b.get("type") == "markdown", (s, b))
         s, b = admin.call("POST", "/api/ai/reviews", body={"store": ""})
         check("voce 17 classificazione recensioni", s == 200 and b.get("type") == "table", (s, b))
+        s, b = admin.call("POST", "/api/ai/briefing", body={})
+        check("briefing del giorno", s == 200 and b.get("type") == "markdown" and "Briefing di" in b.get("title", ""), (s, b))
+        check("briefing: nessun numero fuori dai dati", s == 200 and not any("non presenti" in n for n in b.get("notes", [])), b.get("notes"))
+        s, b = admin.call("POST", "/api/ai/outliers", body={"days": 90})
+        check("anomalie nelle vendite con commento AI", s == 200 and b.get("type") == "markdown", (s, b))
+        s, b = user.call("POST", "/api/ai/doc-search", body={"query": "resi e cambi"})
+        check("ricerca nei documenti", s == 200 and b.get("type") == "table" and len(b.get("rows", [])) > 0, (s, b))
+        s, b = user.call("POST", "/api/ai/notice-draft", body={"topic": "Sabato 14 i negozi chiudono alle 19"})
+        check("bozza avviso: l'utente non può (403)", s == 403, s)
+        s, b = admin.call("POST", "/api/ai/notice-draft", body={"topic": "Sabato 14 i negozi chiudono alle 19"})
+        check("bozza avviso: l'amministratore la ottiene", s == 200 and "Titolo" in b.get("markdown", ""), (s, b))
 
         s, r = user.call("POST", "/api/chat/assistant", body={"question": "Quanto ha fatturato ogni negozio a novembre?"})
         check("voce 21 domanda sui dati: rotta DATA e risposta", s == 200 and r.get("route") == "DATA" and r.get("answer"), (s, r))

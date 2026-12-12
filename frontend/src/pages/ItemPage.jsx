@@ -21,6 +21,8 @@ function ParamField({ param, value, onChange }) {
         <select {...common} className="form-select">
           {(param.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
+      ) : param.type === 'textarea' ? (
+        <textarea {...common} rows={3} />
       ) : (
         <input {...common} type={param.type === 'number' ? 'number' : param.type} step={param.type === 'number' ? 'any' : undefined} />
       )}
@@ -47,7 +49,7 @@ function ActionForm({ action, me }) {
       action.params.forEach((p) => {
         const raw = values[p.name];
         if (p.in === 'path') path = path.replace(`{${p.name}}`, encodeURIComponent(raw));
-        else if (p.in === 'body') body[p.name] = raw === 'true' ? true : raw === 'false' ? false : raw;
+        else if (p.in === 'body') { if (!(p.type === 'date' && raw === '')) body[p.name] = raw === 'true' ? true : raw === 'false' ? false : raw; }
         else query[p.name] = raw;
       });
       if (action.download) {
@@ -72,7 +74,7 @@ function ActionForm({ action, me }) {
           {action.params.length > 0 && (
             <div className="row">
               {action.params.map((p) => (
-                <div className="col-md-6 col-lg-4" key={p.name}>
+                <div className={p.type === 'textarea' ? 'col-12' : 'col-md-6 col-lg-4'} key={p.name}>
                   <ParamField param={p} value={values[p.name]} onChange={(val) => setValues((s) => ({ ...s, [p.name]: val }))} />
                 </div>
               ))}
@@ -95,22 +97,22 @@ function ActionForm({ action, me }) {
 }
 
 export default function ItemPage({ menu, me }) {
-  const { id } = useParams();
+  const { key } = useParams();
   const [, force] = useState(0);
-  useEffect(() => { window.scrollTo(0, 0); force((n) => n + 1); }, [id]);
+  useEffect(() => { window.scrollTo(0, 0); force((n) => n + 1); }, [key]);
   if (!menu) return <div className="text-center py-5"><div className="spinner-border" /></div>;
-  const item = menu.items.find((i) => String(i.id) === id);
+  const item = menu.items.find((i) => i.key === key);
   if (!item) return <div className="alert alert-warning">Voce non trovata.</div>;
   return (
     <>
       <div className="page-header mb-3">
         <Link to="/" className="text-secondary d-inline-flex align-items-center gap-1 mb-2"><IconArrowLeft size={16} /> Tutte le funzioni</Link>
-        <h2 className="page-title">Voce {item.id} · {item.title}</h2>
+        <h2 className="page-title">{item.title}</h2>
         <div className="text-secondary">{item.summary}</div>
       </div>
       {item.kind === 'chat'
-        ? <ChatPage key={item.id} mode={item.id === 19 ? 'agent' : 'assistant'} />
-        : item.actions.map((a, i) => <ActionForm key={`${item.id}-${i}`} action={a} me={me} />)}
+        ? <ChatPage key={item.key} mode={item.key === 'agente' ? 'agent' : 'assistant'} />
+        : item.actions.map((a, i) => <ActionForm key={`${item.key}-${i}`} action={a} me={me} />)}
     </>
   );
 }

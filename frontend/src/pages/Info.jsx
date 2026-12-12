@@ -10,10 +10,11 @@ export default function Info() {
             <p>
               Retail Insight è l'applicazione completata della guida G del corso Java e AI: un back-end Spring Boot con Spring AI,
               un database PostgreSQL con pgvector e questa interfaccia React con Tabler. Le 21 voci del menu della console della
-              guida F sono diventate funzioni web.
+              guida F sono diventate funzioni web e ne sono state aggiunte otto: calcolatrice commerciale, bacheca, soglia di riordino,
+              registro attività, briefing del giorno, anomalie nelle vendite, ricerca nei documenti e bozza di avviso.
             </p>
             <p className="mb-0">
-              I dati sono di prova (cinque negozi in Brianza, tre mesi di vendite) e il progetto è un esercizio didattico:
+              I dati sono di prova (cinque negozi in Brianza, tre anni di vendite generati in modo pseudo-casuale) e il progetto è un esercizio didattico:
               non va usato con dati reali di clienti.
             </p>
           </div>

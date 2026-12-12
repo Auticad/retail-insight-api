@@ -28,7 +28,7 @@ class ReadOnlyDbIT extends AbstractIT {
 
     @Test
     void cannotReadUsersQuotasOrConversations() {
-        for (String table : new String[]{"app_user", "usage_counter", "chat_conversation", "agent_memory", "spring_ai_chat_memory", "sales", "products", "stores", "categories", "flyway_schema_history"}) {
+        for (String table : new String[]{"app_user", "usage_counter", "chat_conversation", "agent_memory", "spring_ai_chat_memory", "sales", "products", "stores", "categories", "board_notice", "activity_log", "flyway_schema_history"}) {
             assertThatThrownBy(() -> readOnly.sql("SELECT * FROM " + table).query().listOfRows())
                     .as("agent_ro non deve leggere " + table).rootCause().hasMessageContaining("permission denied");
         }

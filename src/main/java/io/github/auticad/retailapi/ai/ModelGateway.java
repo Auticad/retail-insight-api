@@ -67,6 +67,15 @@ public class ModelGateway {
         return value;
     }
 
+    /**
+     * Per le chiamate al provider che non passano dal ChatClient (per esempio la ricerca per somiglianza, che calcola un embedding):
+     * stessi controlli e stessa traduzione degli errori delle altre chiamate.
+     */
+    public <T> T call(String step, java.util.function.Supplier<T> call) {
+        guard.require();
+        return run(step, call);
+    }
+
     private <T> T run(String step, java.util.function.Supplier<T> call) {
         try {
             T out = call.get();

@@ -1,6 +1,11 @@
 package io.github.auticad.retailapi.web;
 
+import io.github.auticad.retailapi.activity.ActivityLog;
+import io.github.auticad.retailapi.ai.BriefingService;
+import io.github.auticad.retailapi.ai.DocSearchService;
 import io.github.auticad.retailapi.ai.KpiComment;
+import io.github.auticad.retailapi.ai.NoticeDraftService;
+import io.github.auticad.retailapi.ai.OutlierService;
 import io.github.auticad.retailapi.ai.ReportService;
 import io.github.auticad.retailapi.ai.ReviewService;
 import io.github.auticad.retailapi.domain.exception.DataImportException;
@@ -13,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.auticad.retailapi.ai.BriefingFacts;
+
 import java.io.IOException;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
@@ -20,7 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Voci 16, 17, 18 e 20: le funzioni che richiedono il modello OpenAI. Ogni richiesta consuma quota (30 al giorno per utente). */
+/**
+ * Le funzioni che richiedono il modello OpenAI: commento KPI, recensioni, report mensile, briefing, anomalie, ricerca nei documenti,
+ * bozza di avviso e indicizzazione. Ogni richiesta consuma quota (30 al giorno per utente; 5 per l'indicizzazione).
+ */
 @RestController
 @RequestMapping("/api")
 public class AiController {
@@ -33,12 +43,74 @@ public class AiController {
 
     private final ReportService reports;
     private final ReviewService reviews;
-    private final DocIndexer indexer;
+    public record DaysRequest(Integer days) {
+    }
 
-    public AiController(ReportService reports, ReviewService reviews, DocIndexer indexer) {
+    public record QueryRequest(String query) {
+    }
+
+    public record TopicRequest(String topic) {
+    }
+
+    private final DocIndexer indexer;
+    private final BriefingService briefing;
+    private final OutlierService outliers;
+    private final DocSearchService docSearch;
+    private final NoticeDraftService noticeDraft;
+    private final ActivityLog activity;
+
+    public AiController(ReportService reports, ReviewService reviews, DocIndexer indexer, BriefingService briefing, OutlierService outliers,
+                        DocSearchService docSearch, NoticeDraftService noticeDraft, ActivityLog activity) {
         this.reports = reports;
         this.reviews = reviews;
         this.indexer = indexer;
+        this.briefing = briefing;
+        this.outliers = outliers;
+        this.docSearch = docSearch;
+        this.noticeDraft = noticeDraft;
+        this.activity = activity;
+    }
+
+    @PostMapping("/ai/briefing")
+    public ResultView briefing(Authentication auth) {
+        BriefingService.Briefing b = briefing.briefing(auth.getName());
+        BriefingFacts f = b.facts();
+        return ResultView.markdown("Briefing di " + BriefingFacts.weekday(f.day()) + " " + f.day(), b.markdown(), Map.of(),
+                notes(b.warnings(), "Testo generato da un modello a partire da dati già calcolati: le cifre sono controllate, l'interpretazione no."));
+    }
+
+    @PostMapping("/ai/outliers")
+    public ResultView outliers(@RequestBody(required = false) DaysRequest request, Authentication auth) {
+        int days = request == null || request.days() == null ? 30 : request.days();
+        if (days < 7 || days > 90) {
+            throw ApiException.badRequest("days deve essere tra 7 e 90");
+        }
+        OutlierService.Result r = outliers.comment(auth.getName(), days);
+        String md = "**Commento**\n\n" + r.comment() + "\n\n---\n\n```\n" + r.table() + "```";
+        return ResultView.markdown("Anomalie di incasso dal " + r.from() + " al " + r.to(), md, Map.of("anomalie", r.outliers().size()),
+                notes(r.warnings(), r.outliers().size() + " anomalie su " + r.examinedStoreDays() + " giorni-negozio esaminati.",
+                        "Il rilevamento è statistico; il modello commenta soltanto i casi più forti e non ne indica le cause."));
+    }
+
+    @PostMapping("/ai/doc-search")
+    public ResultView docSearch(@RequestBody QueryRequest request, Authentication auth) {
+        List<DocSearchService.Hit> hits = docSearch.search(auth.getName(), request.query());
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (DocSearchService.Hit h : hits) {
+            rows.add(ResultView.row("source", h.source(), "score", h.similarityPct(), "text", h.excerpt()));
+        }
+        return ResultView.table("Documenti pertinenti", List.of(Column.text("source", "Documento"), Column.pct("score", "Somiglianza"),
+                Column.text("text", "Passaggio")), rows,
+                hits.isEmpty() ? "Nessun passaggio abbastanza simile: prova con altre parole." : hits.size() + " passaggi trovati.",
+                "Ricerca per somiglianza di significato: l'ordine indica quanto un passaggio assomiglia alla domanda, non che contenga la risposta.");
+    }
+
+    @PostMapping("/ai/notice-draft")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResultView noticeDraft(@RequestBody TopicRequest request, Authentication auth) {
+        NoticeDraftService.Draft d = noticeDraft.draft(auth.getName(), request.topic());
+        return ResultView.markdown("Bozza di avviso", "**Titolo:** " + d.title() + "\n\n" + d.body(), Map.of(),
+                notes(d.warnings(), "Bozza non pubblicata: rileggila e, se va bene, pubblicala con «Bacheca avvisi» copiando titolo e testo."));
     }
 
     @PostMapping("/ai/kpi-comment")
@@ -75,11 +147,11 @@ public class AiController {
                 Column.integer("total", "Totale")), rows, notes.toArray(String[]::new));
     }
 
-    /** Voce 20 */
-    @PostMapping("/docs/index")
+        @PostMapping("/docs/index")
     @PreAuthorize("hasRole('ADMIN')")
     public ResultView index(Authentication auth) throws IOException {
         DocIndexer.Outcome o = indexer.index(auth.getName());
+        activity.record(auth.getName(), ActivityLog.INDEX, o.indexed() + " frammenti da " + o.files() + " file");
         List<String> notes = new ArrayList<>();
         o.rejected().forEach(x -> notes.add("Frammento scartato dal controllo di sicurezza: " + x));
         return ResultView.pairs("Indicizzazione completata", List.of(
@@ -99,9 +171,13 @@ public class AiController {
         }
     }
 
-    private static String[] notes(List<String> warnings, String fixed) {
+    private static String[] notes(List<String> warnings, String... fixed) {
         List<String> all = new ArrayList<>(warnings);
-        all.add(fixed);
+        for (String f : fixed) {
+            if (f != null && !f.isBlank()) {
+                all.add(f);
+            }
+        }
         return all.toArray(String[]::new);
     }
 }

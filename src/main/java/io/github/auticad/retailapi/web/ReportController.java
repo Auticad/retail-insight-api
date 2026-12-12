@@ -1,8 +1,12 @@
 package io.github.auticad.retailapi.web;
 
+import io.github.auticad.retailapi.ai.OutlierService;
 import io.github.auticad.retailapi.data.SalesStore;
 import io.github.auticad.retailapi.domain.model.Store;
 import io.github.auticad.retailapi.domain.service.CategoryKpi;
+import io.github.auticad.retailapi.domain.service.LikeForLike;
+import io.github.auticad.retailapi.domain.service.ReorderPlanner;
+import io.github.auticad.retailapi.domain.service.RevenueOutliers;
 import io.github.auticad.retailapi.domain.service.PeriodComparison;
 import io.github.auticad.retailapi.domain.service.ProductRank;
 import io.github.auticad.retailapi.domain.service.RankingMetric;
@@ -25,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
+import java.time.format.TextStyle;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,15 +43,17 @@ import java.util.Map;
 public class ReportController {
 
     private final SalesStore store;
+    private final OutlierService outliers;
 
-    public ReportController(SalesStore store) {
+    public ReportController(SalesStore store, OutlierService outliers) {
         this.store = store;
+        this.outliers = outliers;
     }
 
     private SalesStore.Snapshot data() {
         SalesStore.Snapshot s = store.current();
         if (s.sales().isEmpty()) {
-            throw new IllegalStateException("nessuna vendita caricata: importa il CSV nel database (voce 14) o cambia sorgente (voce 13)");
+            throw new IllegalStateException("nessuna vendita caricata: importa il CSV nel database («Importa il CSV nel database») o cambia sorgente («Sorgente dei dati»)");
         }
         return s;
     }
@@ -149,6 +156,81 @@ public class ReportController {
         return ResultView.table("Confronto: " + from1 + "–" + to1 + " contro " + from2 + "–" + to2, List.of(
                 Column.text("store", "Negozio"), Column.text("city", "Città"), Column.eur("r1", "Periodo 1"),
                 Column.eur("r2", "Periodo 2"), Column.pct("change", "Var. %")), rows);
+    }
+
+    /** Soglia di riordino: copertura delle scorte al ritmo di vendita dell'ultima finestra. */
+    @GetMapping("/reorder")
+    public ResultView reorder(@RequestParam(defaultValue = "30") @Min(7) @Max(90) int days,
+                              @RequestParam(defaultValue = "14") @Min(7) @Max(60) int target) {
+        SalesStore.Snapshot s = data();
+        LocalDate to = s.analytics().lastDate().orElse(store.today());
+        LocalDate from = to.minusDays(days - 1L);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (ReorderPlanner.Line l : ReorderPlanner.plan(s.sales(), store.products().findAll(), from, to, target)) {
+            rows.add(ResultView.row("sku", l.sku(), "name", l.name(), "sold", l.sold(), "avg", l.dailyAverage(), "stock", l.stock(),
+                    "coverage", l.coverageDays() == null ? "" : l.coverageDays().toPlainString(), "order", l.toOrder(), "status", l.status().label()));
+        }
+        return ResultView.table("Soglia di riordino: vendite dal " + from + " al " + to + ", scorta voluta " + target + " giorni", List.of(
+                Column.text("sku", "SKU"), Column.text("name", "Prodotto"), Column.integer("sold", "Venduti"), Column.num("avg", "Media al giorno"),
+                Column.integer("stock", "Scorta"), Column.text("coverage", "Giorni di copertura"), Column.integer("order", "Da ordinare"),
+                Column.text("status", "Stato")), rows,
+                "Urgente: meno di " + ReorderPlanner.URGENT_DAYS + " giorni di scorta. La copertura assume che il ritmo di vendita resti quello della finestra: "
+                        + "con la stagionalità può essere ottimistica o pessimistica.",
+                "Le scorte sono quelle in memoria dell'applicazione (si riportano ai valori iniziali al riavvio): è un aiuto per segnalare i prodotti da guardare, non un sistema di approvvigionamento.");
+    }
+
+    /** Anomalie di incasso, senza modello. */
+    @GetMapping("/outliers")
+    public ResultView outliers(@RequestParam(defaultValue = "30") @Min(7) @Max(90) int days) {
+        data();
+        OutlierService.Result r = outliers.detect(days);
+        return outliersView(r);
+    }
+
+    ResultView outliersView(OutlierService.Result r) {
+        Map<String, String> cities = new java.util.HashMap<>();
+        store.stores().findAll().forEach(x -> cities.put(x.getId(), x.getCity()));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (RevenueOutliers.Outlier o : r.outliers()) {
+            rows.add(ResultView.row("city", cities.getOrDefault(o.storeId(), o.storeId()), "date", o.date().toString(), "weekday", o.weekday().getDisplayName(TextStyle.FULL, Locale.ITALY),
+                    "revenue", o.revenue(), "usual", o.usual(), "dev", o.deviationPct(), "dir", o.above() ? "sopra" : "sotto"));
+        }
+        return ResultView.table("Anomalie di incasso dal " + r.from() + " al " + r.to(), List.of(
+                Column.text("city", "Negozio"), Column.text("date", "Data"), Column.text("weekday", "Giorno"), Column.eur("revenue", "Incasso"),
+                Column.eur("usual", "Incasso abituale"), Column.pct("dev", "Scostamento"), Column.text("dir", "Rispetto al solito")), rows,
+                r.outliers().isEmpty() ? "Nessuna anomalia su " + r.examinedStoreDays() + " giorni-negozio esaminati."
+                        : r.outliers().size() + " anomalie su " + r.examinedStoreDays() + " giorni-negozio esaminati.",
+                "Metodo: ogni giorno si confronta con gli stessi giorni della settimana, dello stesso negozio, nelle otto settimane prima e dopo; "
+                        + "è segnalato se il punteggio z modificato (basato sulla mediana) supera 3,5 in valore assoluto.",
+                "Sono segnali statistici da verificare (chiusure, errori di cassa, promozioni), non errori accertati.");
+    }
+
+    /** Confronto like for like con lo stesso periodo dell'anno prima. */
+    @GetMapping("/lfl")
+    public ResultView lfl(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        requirePeriod(from, to);
+        SalesStore.Snapshot s = data();
+        List<String> ids = store.stores().findAll().stream().map(Store::getId).toList();
+        LikeForLike.Result r = LikeForLike.compare(s.sales(), ids, from, to);
+        Map<String, String> cities = new java.util.HashMap<>();
+        store.stores().findAll().forEach(x -> cities.put(x.getId(), x.getCity()));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (LikeForLike.Line l : r.lines()) {
+            rows.add(ResultView.row("store", cities.getOrDefault(l.storeId(), l.storeId()), "current", l.current(), "previous", l.previous(),
+                    "change", l.changePct(), "days", l.currentDays() + " / " + l.previousDays(), "lfl", l.comparable() ? "Sì" : "No"));
+        }
+        rows.add(ResultView.row("store", "Totale LFL", "current", r.lflCurrent(), "previous", r.lflPrevious(), "change", r.lflChangePct(), "days", "", "lfl", ""));
+        List<String> notes = new ArrayList<>();
+        notes.add("Periodo di confronto: dal " + r.previousFrom() + " al " + r.previousTo() + " (364 giorni prima: ogni giorno ha il suo omologo dello stesso giorno della settimana).");
+        notes.add("Entrano nel totale LFL solo i negozi con vendite in almeno il 90% dei giorni di entrambi i periodi; gli altri si mostrano ma non contano.");
+        if (r.lflChangePct() == null) {
+            notes.add("Non è calcolabile: nell'anno prima non ci sono vendite confrontabili (la storia dei dati parte il "
+                    + s.analytics().firstDate().map(LocalDate::toString).orElse("-") + ").");
+        }
+        return ResultView.table("Confronto LFL: " + from + "–" + to + " contro lo stesso periodo dell'anno prima", List.of(
+                Column.text("store", "Negozio"), Column.eur("current", "Periodo"), Column.eur("previous", "Anno prima"), Column.pct("change", "Var. %"),
+                Column.text("days", "Giorni con vendite"), Column.text("lfl", "Comparabile")), rows, notes.toArray(String[]::new));
     }
 
     /** Voce 11: scarica un CSV (separatore «;», decimali con la virgola, UTF-8 con BOM: si apre in Excel italiano senza sorprese). */

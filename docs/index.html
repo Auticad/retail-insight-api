@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retail Insight API · Spring Boot, Spring AI, React e Tabler</title>
-<meta name="description" content="Applicazione web didattica: 21 funzioni su dati di vendita, accesso protetto con Spring Security e un chatbot che risponde solo sul contenuto del database.">
+<meta name="description" content="Applicazione web didattica: 29 funzioni su dati di vendita, accesso protetto con Spring Security e un chatbot che risponde solo sul contenuto del database.">
 <style>
 :root{--accent:#206bc4;--ink:#1d273b;--muted:#5c677d;--line:#e6e8ec;--soft:#f6f8fb}
 *{box-sizing:border-box}
@@ -57,7 +57,7 @@ a{color:var(--accent)}
 <div class="wrap">
 <div class="hero">
   <h1>Dati di vendita, accesso protetto e un chatbot che parla solo del tuo database</h1>
-  <p class="lead">Applicazione web didattica con <strong>21 funzioni</strong> scelte da un'interfaccia React (Tabler), login con Spring Security e un assistente costruito con Spring AI e OpenAI: risponde in Markdown, si ascolta con la voce e ha un limite di 20 domande al giorno.</p>
+  <p class="lead">Applicazione web didattica con <strong>29 funzioni</strong> scelte da un'interfaccia React (Tabler), login con Spring Security e un assistente costruito con Spring AI e OpenAI: risponde in Markdown, si ascolta con la voce e ha un limite di 20 domande al giorno.</p>
   <div class="btns">
     <a class="btn primary" href="https://github.com/Auticad/retail-insight-api">Codice su GitHub</a>
     <a class="btn" href="documentazione.html">Leggi la documentazione</a>
@@ -66,14 +66,14 @@ a{color:var(--accent)}
 </div>
 
 <section id="funzioni">
-  <h2>Le 21 funzioni</h2>
-  <p class="sub">Un tasto per ogni voce del menu di console del corso. L'elenco, i parametri e i permessi arrivano dal server: l'interfaccia non ha una pagina scritta a mano per voce.</p>
+  <h2>Le 29 funzioni</h2>
+  <p class="sub">Schede raggruppate, senza numeri, con una ricerca per nome. L'elenco, i parametri e i permessi arrivano dal server: l'interfaccia non ha una pagina scritta a mano per funzione. Un'icona a scintille segna le funzioni AI, un lucchetto quelle riservate agli amministratori.</p>
   <div class="grid g3">
-    <div class="card"><h3>Prodotti</h3><p>Catalogo, KPI di un prodotto, sconto su uno scontrino, simulatore di promozioni.</p><p><span class="tag">voci 1, 2, 3, 9</span></p></div>
-    <div class="card"><h3>Report</h3><p>Settimanale, per negozio, classifica prodotti, margine per categoria, confronto tra due periodi.</p><p><span class="tag">voci 4–8</span></p></div>
-    <div class="card"><h3>Dati</h3><p>Meteo e vendite, sorgente dei dati (CSV o database), importazione, analisi SQL fisse.</p><p><span class="tag">voci 12–15</span></p></div>
-    <div class="card"><h3>Operazioni</h3><p>Vendita al banco, esportazione CSV per Excel, indicizzazione dei documenti.</p><p><span class="tag">voci 10, 11, 20</span><span class="tag">scrittura: solo amministratori</span></p></div>
-    <div class="card"><h3>Intelligenza artificiale</h3><p>Commento ai KPI, classificazione delle recensioni, report mensile, agente con memoria, assistente su dati e documenti.</p><p><span class="tag">voci 16–19, 21</span><span class="tag">Spring AI + OpenAI</span></p></div>
+    <div class="card"><h3>Analisi</h3><p>Report settimanale, per negozio, classifica prodotti, margine per categoria, confronto tra due periodi anche a parità di perimetro (LFL), meteo e vendite, analisi SQL fisse.</p><p><span class="tag">7 funzioni</span></p></div>
+    <div class="card"><h3>Prodotti</h3><p>Catalogo, KPI, sconto su uno scontrino, simulatore di promozioni, calcolatrice commerciale, soglia di riordino.</p><p><span class="tag">6 funzioni</span></p></div>
+    <div class="card"><h3>Operazioni</h3><p>Vendita al banco, esportazione CSV per Excel, bacheca avvisi.</p><p><span class="tag">scrittura: solo amministratori</span></p></div>
+    <div class="card"><h3>Intelligenza artificiale</h3><p>Assistente e agente, briefing del giorno, anomalie nelle vendite, ricerca nei documenti, bozza di avviso, commento ai KPI, report mensile, recensioni.</p><p><span class="tag">9 funzioni</span><span class="tag">Spring AI + OpenAI</span></p></div>
+    <div class="card"><h3>Amministrazione</h3><p>Sorgente dei dati (CSV o database), importazione, indicizzazione dei documenti, registro delle attività.</p><p><span class="tag">solo amministratori</span></p></div>
     <div class="card"><h3>Sicurezza</h3><p>Sessione e CSRF, BCrypt, blocco dopo 5 tentativi, ruoli ADMIN e USER, utente del database a sola lettura per il chatbot.</p><p><span class="tag">Spring Security 7</span></p></div>
   </div>
 </section>
@@ -83,13 +83,18 @@ a{color:var(--accent)}
   <div class="note">Gli screenshot sono stati generati con il <strong>server OpenAI di prova</strong> incluso nel repository, non con un modello reale: le risposte del chatbot e dei report AI mostrano la struttura, non la qualità di un modello.</div>
   <div class="grid g2">
     <figure><img src="assets/screenshots/01-login.png" alt="Pagina di accesso" loading="lazy"><figcaption>Accesso con credenziali; messaggio di errore generico.</figcaption></figure>
-    <figure><img src="assets/screenshots/02-home.png" alt="Home con le 21 funzioni" loading="lazy"><figcaption>Le 21 funzioni, raggruppate; le voci riservate sono segnalate.</figcaption></figure>
+    <figure><img src="assets/screenshots/02-home.png" alt="Home con le funzioni a schede" loading="lazy"><figcaption>Home: assistente, bacheca e funzioni a schede per gruppo.</figcaption></figure>
+    <figure><img src="assets/screenshots/02b-home-ai.png" alt="Gruppo Intelligenza artificiale" loading="lazy"><figcaption>Gruppo «Intelligenza artificiale»: scintille per l'AI, lucchetto per le funzioni riservate.</figcaption></figure>
     <figure><img src="assets/screenshots/05-chat.png" alt="Chatbot" loading="lazy"><figcaption>Chatbot: dati in tabella Markdown, documenti con fonte, rifiuto del fuori ambito, domande rimaste.</figcaption></figure>
     <figure><img src="assets/screenshots/06-report-ai.png" alt="Report mensile generato con l'AI" loading="lazy"><figcaption>Report mensile in Markdown con cifre controllate.</figcaption></figure>
     <figure><img src="assets/screenshots/03-classifica.png" alt="Classifica prodotti" loading="lazy"><figcaption>Classifica dei prodotti.</figcaption></figure>
     <figure><img src="assets/screenshots/04-negozi.png" alt="Fatturato per negozio" loading="lazy"><figcaption>Fatturato per negozio.</figcaption></figure>
     <figure><img src="assets/screenshots/07-recensioni.png" alt="Classificazione delle recensioni" loading="lazy"><figcaption>Classificazione delle recensioni.</figcaption></figure>
     <figure><img src="assets/screenshots/09-commento-kpi.png" alt="Commento ai KPI" loading="lazy"><figcaption>Commento ai KPI del mese.</figcaption></figure>
+    <figure><img src="assets/screenshots/13-anomalie.png" alt="Anomalie nelle vendite" loading="lazy"><figcaption>Anomalie: confronto con lo stesso giorno della settimana dello stesso negozio.</figcaption></figure>
+    <figure><img src="assets/screenshots/12-briefing.png" alt="Briefing del giorno" loading="lazy"><figcaption>Briefing del giorno (testo composto dal server di prova).</figcaption></figure>
+    <figure><img src="assets/screenshots/11-riordino.png" alt="Soglia di riordino" loading="lazy"><figcaption>Soglia di riordino: giorni di scorta e pezzi da ordinare.</figcaption></figure>
+    <figure><img src="assets/screenshots/10-calcolatrice.png" alt="Calcolatrice commerciale" loading="lazy"><figcaption>Calcolatrice commerciale.</figcaption></figure>
   </div>
 </section>
 
@@ -135,7 +140,7 @@ flowchart LR
 cd retail-insight-api
 cp .env.example .env        # compila DB_PASSWORD, AGENT_DB_PASSWORD, APP_ADMIN_PASSWORD, OPENAI_API_KEY
 docker compose up -d --build
-# apri http://localhost:8080, accedi come admin, poi voce 20 per indicizzare i documenti</code></pre>
+# apri http://localhost:8080, accedi come admin, poi «Indicizza i documenti» per attivare la ricerca nei documenti</code></pre>
   <p>Senza chiave OpenAI puoi provare la struttura con il server di prova (<code>tools/mock-openai</code>). Dettagli nel <a href="documentazione.html#doc-06">capitolo Installazione e rilascio</a>.</p>
 </section>
 
@@ -145,9 +150,9 @@ docker compose up -d --build
     <div class="card"><h3>Back-end</h3><p>Java 21 · Spring Boot 4.1 · Spring Security 7 · Spring AI 2.0 · Flyway · Maven</p></div>
     <div class="card"><h3>Dati</h3><p>PostgreSQL 16 · pgvector (HNSW, coseno) · embedding <code>text-embedding-3-small</code></p></div>
     <div class="card"><h3>Front-end</h3><p>React 19 · Vite · Tabler · react-markdown · Web Speech API</p></div>
-    <div class="card"><h3>Qualità</h3><p>136 test unitari · 31 di integrazione su PostgreSQL reale · 44 controlli end-to-end · CI con GitHub Actions</p></div>
+    <div class="card"><h3>Qualità</h3><p>177 test unitari · 47 di integrazione su PostgreSQL reale · 67 controlli end-to-end · CI con GitHub Actions</p></div>
     <div class="card"><h3>Rilascio</h3><p>Docker Compose · container <code>retail-insight-pgvector</code> · Dockerfile in tre passaggi</p></div>
-    <div class="card"><h3>Documentazione</h3><p>8 capitoli con 11 grafici Mermaid; <a href="documentazione.html">leggila qui</a></p></div>
+    <div class="card"><h3>Documentazione</h3><p>9 capitoli con grafici Mermaid; <a href="documentazione.html">leggila qui</a></p></div>
   </div>
 </section>
 

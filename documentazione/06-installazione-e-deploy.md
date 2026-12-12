@@ -12,7 +12,7 @@ Tre modi per avviare il progetto: tutto in Docker, database in Docker con applic
 | Maven | 3.9+ | build |
 | Node | 22 | interfaccia React |
 | Docker Desktop | recente | PostgreSQL con pgvector (e l'applicazione, in modalità A) |
-| Chiave OpenAI | — | solo voci 16–21 |
+| Chiave OpenAI | — | solo le funzioni AI |
 
 ## Passi
 
@@ -28,8 +28,8 @@ flowchart TD
     E --> I["http://localhost:8080"]
     H --> I
     I --> J["accedi come admin"]
-    J --> K["voce 20: indicizza i documenti"]
-    K --> L["prova il chatbot (voce 21)"]
+    J --> K["Indicizza i documenti (amministratore)"]
+    K --> L["prova l'assistente"]
 ```
 
 ## Il container del database
@@ -49,9 +49,9 @@ docker compose down -v                             # ferma e CANCELLA i dati
 |---|---|
 | L'avvio si ferma con «Could not resolve placeholder 'DB_PASSWORD'» | manca `DB_PASSWORD` nel `.env` (non c'è un valore predefinito, apposta) |
 | Errore di sintassi in Flyway `V5` | `AGENT_DB_PASSWORD` contiene `'` o `$` |
-| Voci 16–21 rispondono 503 | `OPENAI_API_KEY` vuota |
+| Le funzioni AI rispondono 503 | `OPENAI_API_KEY` vuota |
 | Voci AI rispondono 503 con la chiave giusta | `OPENAI_BASE_URL` senza `/v1`, o nome del modello non disponibile per la tua chiave |
-| Il chatbot dice «esegui la voce 20» | i documenti non sono ancora indicizzati |
+| Il chatbot dice di indicizzare i documenti | i documenti non sono ancora indicizzati |
 | Il login funziona ma si viene riportati alla pagina di accesso su HTTPS | `COOKIE_SECURE` non coerente con il protocollo |
 | Nessun utente per accedere | `APP_ADMIN_PASSWORD` vuota o più corta di 12 caratteri |
 

@@ -33,18 +33,25 @@ class DocsAndApiIT extends AbstractIT {
     }
 
     @Test
-    void theMenuListsAll21Entries() throws Exception {
+    void theMenuListsAll29Entries() throws Exception {
         mvc.perform(get("/api/menu").with(user("mario").roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(21))
-                .andExpect(jsonPath("$.items[0].id").value(1))
-                .andExpect(jsonPath("$.items[20].id").value(21))
+                .andExpect(jsonPath("$.items.length()").value(29))
+                .andExpect(jsonPath("$.items[*].id", org.hamcrest.Matchers.containsInAnyOrder(java.util.stream.IntStream.rangeClosed(1, 29).boxed().toArray())))
+                .andExpect(jsonPath("$.items[*].key", org.hamcrest.Matchers.hasSize(29)))
+                .andExpect(jsonPath("$.items[*].group", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.isIn(
+                        java.util.List.of("Analisi", "Prodotti", "Operazioni", "Intelligenza artificiale", "Amministrazione")))))
                 .andExpect(jsonPath("$.source").value("DATABASE"));
+        String body = mvc.perform(get("/api/menu").with(user("mario").roles("USER"))).andReturn().getResponse().getContentAsString();
+        java.util.List<String> keys = com.jayway.jsonpath.JsonPath.read(body, "$.items[*].key");
+        assertThat(keys).doesNotHaveDuplicates().allMatch(k -> k.matches("[a-z0-9-]+"));
+        java.util.List<String> chats = com.jayway.jsonpath.JsonPath.read(body, "$.items[?(@.kind=='chat')].key");
+        assertThat(chats).containsExactlyInAnyOrder("assistente", "agente");
     }
 
     @Test
     void salesAreImportedFromTheCsvAtStartupAndReportsWork() throws Exception {
-        assertThat(jdbc.sql("SELECT count(*) FROM sales").query(Long.class).single()).isEqualTo(5019);
+        assertThat(jdbc.sql("SELECT count(*) FROM sales").query(Long.class).single()).isEqualTo(54872);
         mvc.perform(get("/api/reports/by-store").param("from", "2026-11-01").param("to", "2026-11-30").with(user("mario").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("table"))

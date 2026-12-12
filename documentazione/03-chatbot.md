@@ -2,7 +2,7 @@
 
 ## Sintesi
 
-Il chatbot (voce 21, assistente; voce 19, agente con memoria) risponde soltanto a domande sui **dati di vendita** e sui **documenti aziendali** indicizzati. Lo garantiscono quattro meccanismi indipendenti: un router che rifiuta il fuori ambito, strumenti con query fisse, un utente di database a sola lettura, e controlli sull'output (numeri e citazioni). La quota giornaliera (20 domande per utente) è un contatore nel database.
+Il chatbot (l'assistente su dati e documenti e l'agente con memoria) risponde soltanto a domande sui **dati di vendita** e sui **documenti aziendali** indicizzati. Lo garantiscono quattro meccanismi indipendenti: un router che rifiuta il fuori ambito, strumenti con query fisse, un utente di database a sola lettura, e controlli sull'output (numeri e citazioni). La quota giornaliera (20 domande per utente) è un contatore nel database.
 
 ## Pipeline di una domanda
 
@@ -60,10 +60,10 @@ Regole di `NumberGuard`: gli interi da 0 a 10 e gli anni sono ammessi; le percen
 
 ## Memoria delle conversazioni
 
-| Voce | Memoria breve | Memoria lunga |
+| Chatbot | Memoria breve | Memoria lunga |
 |---|---|---|
-| 21 Assistente | ultimi 6 turni, ricomposti a mano a ogni domanda | nessuna |
-| 19 Agente | `MessageChatMemoryAdvisor` su `spring_ai_chat_memory`; dopo la risposta verificata la memoria viene riscritta con quella versione | `remember` / `recall` su `agent_memory`, per utente, cancellabile da `DELETE /api/chat/memory/{key}` |
+| Assistente | ultimi 6 turni, ricomposti a mano a ogni domanda | nessuna |
+| Agente | `MessageChatMemoryAdvisor` su `spring_ai_chat_memory`; dopo la risposta verificata la memoria viene riscritta con quella versione | `remember` / `recall` su `agent_memory`, per utente, cancellabile da `DELETE /api/chat/memory/{key}` |
 
 La memoria è scritta **dopo** i controlli: un numero scartato non entra mai nella cronologia da cui il modello ripartirebbe.
 
@@ -79,9 +79,9 @@ flowchart LR
     DB -->|"top 4 con somiglianza ≥ min-score"| DT["DocTools"]
 ```
 
-L'indicizzazione (voce 20, solo amministratori) è idempotente: rilanciarla non duplica i frammenti. Con l'indice vuoto lo strumento risponde «esegui la voce 20» invece di fingere di non trovare nulla.
+L'indicizzazione (funzione «Indicizza i documenti», solo amministratori) è idempotente: rilanciarla non duplica i frammenti. Con l'indice vuoto lo strumento risponde «indicizza i documenti» invece di fingere di non trovare nulla.
 
-## Voce e Markdown
+## Audio e Markdown
 
 - Le risposte sono Markdown (tabelle, elenchi, grassetto) mostrato da `react-markdown`; immagini, link e HTML sono rimossi sia dal server sia dal client.
 - **Lettura ad alta voce**: `speechSynthesis` del browser, attivabile con l'interruttore «Leggi le risposte» o dal tasto «Ascolta» di ogni risposta; il testo letto è il Markdown convertito in frasi, senza simboli di formattazione.

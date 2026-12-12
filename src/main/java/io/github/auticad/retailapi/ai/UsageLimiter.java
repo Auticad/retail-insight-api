@@ -63,6 +63,17 @@ public class UsageLimiter {
                 .param("u", username).param("b", bucket).param("d", day()).update();
     }
 
+    /** Consuma una unità, esegue il lavoro e la restituisce se fallisce: un errore del servizio non deve costare una richiesta. */
+    public <T> T job(String username, String bucket, java.util.function.Supplier<T> work) {
+        consume(username, bucket);
+        try {
+            return work.get();
+        } catch (RuntimeException e) {
+            refund(username, bucket);
+            throw e;
+        }
+    }
+
     public int remaining(String username, String bucket) {
         int used = jdbc.sql("SELECT used FROM usage_counter WHERE username = :u AND bucket = :b AND usage_day = :d")
                 .param("u", username).param("b", bucket).param("d", day())

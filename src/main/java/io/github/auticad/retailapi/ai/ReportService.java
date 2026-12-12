@@ -103,7 +103,7 @@ public class ReportService {
         List<MonthOverMonth> history = analytics.monthOverMonth();
         if (history.isEmpty()) {
             throw new ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
-                    "Il database delle vendite è vuoto: importa il CSV (voce 14) prima di chiedere un commento.");
+                    "Il database delle vendite è vuoto: usa «Importa il CSV nel database» prima di chiedere un commento.");
         }
         YearMonth month = requested != null ? requested
                 : history.stream().map(m -> YearMonth.from(m.month())).max(Comparator.naturalOrder()).orElseThrow();

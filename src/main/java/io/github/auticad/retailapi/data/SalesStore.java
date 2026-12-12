@@ -87,7 +87,7 @@ public class SalesStore {
         } else {
             List<Sale> fromDb = repository.findAll();
             if (fromDb.isEmpty()) {
-                throw new IllegalStateException("la tabella sales è vuota: importa prima il CSV (voce 14). Sorgente invariata");
+                throw new IllegalStateException("la tabella sales è vuota: importa prima il CSV con «Importa il CSV nel database». Sorgente invariata");
             }
             snapshot = build(Source.DATABASE, fromDb, "tabella sales di PostgreSQL");
         }

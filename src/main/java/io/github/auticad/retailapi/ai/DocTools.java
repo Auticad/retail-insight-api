@@ -36,7 +36,7 @@ public class DocTools {
     public String search_company_docs(@ToolParam(description = "la domanda o le parole chiave, in italiano") String query) {
         evidence.call();
         if (!indexed.getAsBoolean()) {
-            return "Nessun documento è stato indicizzato: un amministratore deve eseguire la voce 20 del menu.";
+            return "Nessun documento è stato indicizzato: un amministratore deve eseguire «Indicizza i documenti» dal menu.";
         }
         List<Document> hits = readOnlyStore.similaritySearch(
                 SearchRequest.builder().query(query).topK(topK).similarityThreshold(minScore).build());

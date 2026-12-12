@@ -45,7 +45,7 @@ export default function App() {
     <Layout me={me} onLogout={doLogout}>
       <Routes>
         <Route path="/" element={<Home menu={menu} me={me} />} />
-        <Route path="/voce/:id" element={<ItemPage menu={menu} me={me} />} />
+        <Route path="/voce/:key" element={<ItemPage menu={menu} me={me} />} />
         <Route path="/info" element={<Info menu={menu} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

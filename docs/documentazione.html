@@ -31,7 +31,7 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <nav class="top"><a href="index.html">&larr; Retail Insight API</a><a href="guide/">Guide del corso</a><a href="https://github.com/Auticad/retail-insight-api">Repository</a></nav>
 <h1 style="margin-top:0">Documentazione</h1>
 <p>Documentazione dettagliata del progetto, generata dai file in <code>documentazione/</code> del repository. I grafici sono disegnati nel browser con Mermaid.</p>
-<div class="toc"><strong>Indice</strong><ol><li><a href="#doc-01">Architettura</a></li><li><a href="#doc-02">Sicurezza</a></li><li><a href="#doc-03">Il chatbot</a></li><li><a href="#doc-04">Database</a></li><li><a href="#doc-05">API</a></li><li><a href="#doc-06">Installazione e rilascio</a></li><li><a href="#doc-07">Test e valutazione</a></li><li><a href="#doc-08">Decisioni e limiti</a></li></ol></div>
+<div class="toc"><strong>Indice</strong><ol><li><a href="#doc-01">Architettura</a></li><li><a href="#doc-02">Sicurezza</a></li><li><a href="#doc-03">Il chatbot</a></li><li><a href="#doc-04">Database</a></li><li><a href="#doc-05">API</a></li><li><a href="#doc-06">Installazione e rilascio</a></li><li><a href="#doc-07">Test e valutazione</a></li><li><a href="#doc-08">Decisioni e limiti</a></li><li><a href="#doc-09">Funzioni aggiunte nella versione 1.1</a></li></ol></div>
 <section id="doc-01"><h1>1. Architettura</h1>
 <h2>Sintesi</h2>
 <p>Un'applicazione Spring Boot unica serve sia le API REST sia l'interfaccia React compilata (file statici). Il database PostgreSQL contiene i dati di vendita, gli utenti, le quote, la memoria delle conversazioni e i frammenti vettoriali dei documenti. I servizi AI parlano con OpenAI solo attraverso un punto d'accesso (<code>ModelGateway</code>), e gli strumenti che il modello può chiamare leggono il database con un utente a sola lettura.</p>
@@ -40,8 +40,8 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
     subgraph FE[&quot;Interfaccia (frontend/)&quot;]
         direction LR
         LOGIN[&quot;Login&quot;]
-        HOME[&quot;Home: 21 tasti&quot;]
-        ITEM[&quot;Pagina di una voce&lt;br/&gt;moduli generati da /api/menu&quot;]
+        HOME[&quot;Home: schede per gruppo,&lt;br/&gt;bacheca, ricerca&quot;]
+        ITEM[&quot;Pagina di una funzione&lt;br/&gt;moduli generati da /api/menu&quot;]
         CHAT[&quot;Chat: Markdown, voce, quota&quot;]
     end
 
@@ -49,16 +49,17 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
         direction TB
         SEC[&quot;security&lt;br/&gt;SecurityConfig · UserBootstrap · LoginAttemptService&quot;]
         WEB[&quot;web&lt;br/&gt;controller REST · ApiExceptionHandler&quot;]
-        AIP[&quot;ai&lt;br/&gt;ChatService · QuestionRouter · SalesTools · DocTools&lt;br/&gt;UsageLimiter · NumberGuard · MarkdownSanitizer · ModelGateway&quot;]
+        AIP[&quot;ai&lt;br/&gt;ChatService · QuestionRouter · SalesTools · DocTools&lt;br/&gt;BriefingService · OutlierService · DocSearchService · NoticeDraftService&lt;br/&gt;UsageLimiter · NumberGuard · MarkdownSanitizer · ModelGateway&quot;]
         DAT[&quot;data&lt;br/&gt;SalesStore · SalesRepository · AnalyticsRepository&quot;]
-        DOMN[&quot;domain&lt;br/&gt;prodotti · KPI · promozioni · meteo&quot;]
+        DOMN[&quot;domain&lt;br/&gt;prodotti · KPI · promozioni · meteo&lt;br/&gt;calcolatrice · riordino · anomalie · LFL&quot;]
+        ACT[&quot;activity · board&lt;br/&gt;registro attività · bacheca&quot;]
         RAG[&quot;rag&lt;br/&gt;Chunker · DocIndexer&quot;]
     end
 
     subgraph DB[&quot;PostgreSQL 16 + pgvector&quot;]
         direction LR
         T1[(&quot;sales · stores · products&lt;br/&gt;categories&quot;)]
-        T2[(&quot;app_user · usage_counter&lt;br/&gt;chat_conversation · agent_memory&quot;)]
+        T2[(&quot;app_user · usage_counter&lt;br/&gt;chat_conversation · agent_memory&lt;br/&gt;board_notice · activity_log&quot;)]
         T3[(&quot;doc_chunks (vector 1536)&quot;)]
         V1[/&quot;v_sales_enriched&quot;/]
     end
@@ -68,6 +69,7 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
     FE --&gt;|&quot;fetch /api, cookie + X-XSRF-TOKEN&quot;| SEC --&gt; WEB
     WEB --&gt; DAT --&gt; T1
     WEB --&gt; DOMN
+    WEB --&gt; ACT --&gt; T2
     WEB --&gt; AIP
     AIP --&gt; RAG --&gt; T3
     AIP --&gt;|&quot;utente agent_ro&quot;| V1
@@ -123,9 +125,9 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <h2>Interfaccia</h2>
 <ul>
 <li><strong>Vite + React 19</strong>, componenti <strong>Tabler</strong> (<code>@tabler/core</code>, <code>@tabler/icons-react</code>), <code>react-router-dom</code> con <code>HashRouter</code> (nessuna configurazione del server per i percorsi).</li>
-<li><code>GET /api/menu</code> descrive le 21 voci come dati (titolo, gruppo, parametri, azioni, se riservata); la pagina <code>ItemPage</code> costruisce il modulo da quella descrizione.</li>
+<li><code>GET /api/menu</code> descrive le 29 funzioni come dati (nome breve <code>key</code>, titolo, gruppo, se usa l'AI, parametri, azioni, se riservata); la pagina <code>ItemPage</code> costruisce il modulo da quella descrizione e la home (<code>Home</code>) ne ricava le schede, raggruppate e filtrabili. Il numero di ogni funzione resta nei dati (<code>id</code>, usato da test e documentazione) ma non è mostrato: l'indirizzo di una funzione è <code>#/voce/&lt;key&gt;</code>, per esempio <code>#/voce/anomalie</code>. Un'icona a scintille segna le funzioni AI, un lucchetto quelle riservate, entrambe con descrizione al passaggio e <code>aria-label</code>.</li>
 <li>Il Markdown delle risposte è mostrato con <code>react-markdown</code> + <code>remark-gfm</code>, <strong>senza HTML</strong> e con i link disattivati: seconda difesa, indipendente da <code>MarkdownSanitizer</code> lato server.</li>
-<li>Voce: <code>SpeechRecognition</code> (dettatura, <code>it-IT</code>) e <code>speechSynthesis</code> (lettura) del browser.</li>
+<li>Audio: <code>SpeechRecognition</code> (dettatura, <code>it-IT</code>) e <code>speechSynthesis</code> (lettura) del browser.</li>
 </ul>
 <h2>Moduli del codice</h2>
 <table>
@@ -154,7 +156,11 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 </tr>
 <tr>
 <td><code>domain</code></td>
-<td>logica del corso: prodotti, KPI, sconti, promozioni, meteo (riusata dall'agente a riga di comando)</td>
+<td>logica del corso: prodotti, KPI, sconti, promozioni, meteo (riusata dall'agente a riga di comando); dalla 1.1 anche <code>CommercialCalculator</code>, <code>ReorderPlanner</code>, <code>RevenueOutliers</code>, <code>LikeForLike</code>, tutte funzioni pure e testate senza database</td>
+</tr>
+<tr>
+<td><code>activity</code>, <code>board</code></td>
+<td>registro delle attività (90 giorni) e bacheca degli avvisi, su tabelle non leggibili dal chatbot</td>
 </tr>
 <tr>
 <td><code>rag</code></td>
@@ -317,7 +323,7 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <li>Aggiungere l'autenticazione a due fattori per gli amministratori.</li>
 </ul></section><section id="doc-03"><h1>3. Il chatbot</h1>
 <h2>Sintesi</h2>
-<p>Il chatbot (voce 21, assistente; voce 19, agente con memoria) risponde soltanto a domande sui <strong>dati di vendita</strong> e sui <strong>documenti aziendali</strong> indicizzati. Lo garantiscono quattro meccanismi indipendenti: un router che rifiuta il fuori ambito, strumenti con query fisse, un utente di database a sola lettura, e controlli sull'output (numeri e citazioni). La quota giornaliera (20 domande per utente) è un contatore nel database.</p>
+<p>Il chatbot (l'assistente su dati e documenti e l'agente con memoria) risponde soltanto a domande sui <strong>dati di vendita</strong> e sui <strong>documenti aziendali</strong> indicizzati. Lo garantiscono quattro meccanismi indipendenti: un router che rifiuta il fuori ambito, strumenti con query fisse, un utente di database a sola lettura, e controlli sull'output (numeri e citazioni). La quota giornaliera (20 domande per utente) è un contatore nel database.</p>
 <h2>Pipeline di una domanda</h2>
 <pre class="mermaid">flowchart TD
     Q[&quot;Domanda dell&#x27;utente&quot;] --&gt; V1{&quot;Vuota o più di 500 caratteri?&quot;}
@@ -416,19 +422,19 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <table>
 <thead>
 <tr>
-<th>Voce</th>
+<th>Chatbot</th>
 <th>Memoria breve</th>
 <th>Memoria lunga</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>21 Assistente</td>
+<td>Assistente</td>
 <td>ultimi 6 turni, ricomposti a mano a ogni domanda</td>
 <td>nessuna</td>
 </tr>
 <tr>
-<td>19 Agente</td>
+<td>Agente</td>
 <td><code>MessageChatMemoryAdvisor</code> su <code>spring_ai_chat_memory</code>; dopo la risposta verificata la memoria viene riscritta con quella versione</td>
 <td><code>remember</code> / <code>recall</code> su <code>agent_memory</code>, per utente, cancellabile da <code>DELETE /api/chat/memory/{key}</code></td>
 </tr>
@@ -444,8 +450,8 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
     Q[&quot;domanda&quot;] --&gt; QE[&quot;embedding della domanda&quot;] --&gt; DB
     DB --&gt;|&quot;top 4 con somiglianza ≥ min-score&quot;| DT[&quot;DocTools&quot;]
 </pre>
-<p>L'indicizzazione (voce 20, solo amministratori) è idempotente: rilanciarla non duplica i frammenti. Con l'indice vuoto lo strumento risponde «esegui la voce 20» invece di fingere di non trovare nulla.</p>
-<h2>Voce e Markdown</h2>
+<p>L'indicizzazione (funzione «Indicizza i documenti», solo amministratori) è idempotente: rilanciarla non duplica i frammenti. Con l'indice vuoto lo strumento risponde «indicizza i documenti» invece di fingere di non trovare nulla.</p>
+<h2>Audio e Markdown</h2>
 <ul>
 <li>Le risposte sono Markdown (tabelle, elenchi, grassetto) mostrato da <code>react-markdown</code>; immagini, link e HTML sono rimossi sia dal server sia dal client.</li>
 <li><strong>Lettura ad alta voce</strong>: <code>speechSynthesis</code> del browser, attivabile con l'interruttore «Leggi le risposte» o dal tasto «Ascolta» di ogni risposta; il testo letto è il Markdown convertito in frasi, senza simboli di formattazione.</li>
@@ -458,7 +464,7 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <li>La soglia <code>RAG_MIN_SCORE</code> (0,30) è un valore di partenza non calibrato su OpenAI reale: vedi <a href="#doc-07">documentazione/07</a>.</li>
 </ul></section><section id="doc-04"><h1>4. Database</h1>
 <h2>Sintesi</h2>
-<p>PostgreSQL 16 con l'estensione <code>pgvector</code>. Lo schema è creato e fatto evolvere da <strong>Flyway</strong> (cinque migrazioni in <code>src/main/resources/db/migration</code>); una migrazione applicata non si modifica, si aggiunge la successiva.</p>
+<p>PostgreSQL 16 con l'estensione <code>pgvector</code>. Lo schema è creato e fatto evolvere da <strong>Flyway</strong> (sei migrazioni in <code>src/main/resources/db/migration</code>); una migrazione applicata non si modifica, si aggiunge la successiva.</p>
 <h2>Modello dei dati</h2>
 <pre class="mermaid">erDiagram
     stores ||--o{ sales : &quot;vende&quot;
@@ -525,6 +531,22 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
         varchar type
         bigint sequence_id
     }
+    board_notice {
+        bigint id PK
+        varchar title
+        varchar body
+        varchar level &quot;INFO o IMPORTANTE&quot;
+        varchar author
+        timestamptz created_at
+        date expires_on
+    }
+    activity_log {
+        bigint id PK
+        timestamptz at
+        varchar username
+        varchar action
+        varchar detail
+    }
     doc_chunks {
         uuid id PK
         text content
@@ -562,6 +584,10 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
 <td><code>V5__agent_readonly.sql</code></td>
 <td>ruolo <code>agent_ro</code> e i suoi <code>GRANT</code> (solo <code>SELECT</code> su vista e <code>doc_chunks</code>)</td>
 </tr>
+<tr>
+<td><code>V6__board_and_activity.sql</code></td>
+<td><code>board_notice</code> (avvisi, scadenza facoltativa) e <code>activity_log</code> (accessi e operazioni sensibili). <strong>Nessun <code>GRANT</code> ad <code>agent_ro</code></strong>: il chatbot non le vede, e <code>ReadOnlyDbIT</code> lo verifica</td>
+</tr>
 </tbody>
 </table>
 <h2>Permessi</h2>
@@ -573,11 +599,11 @@ pre.mermaid{background:#fff;border:1px solid var(--line);border-left:1px solid v
         R1[&quot;SELECT v_sales_enriched&quot;]
         R2[&quot;SELECT doc_chunks&quot;]
     end
-    RO -.-&gt;|&quot;permission denied&quot;| X[&quot;app_user · usage_counter&lt;br/&gt;chat_conversation · agent_memory&lt;br/&gt;spring_ai_chat_memory · sales · products&lt;br/&gt;stores · categories&quot;]
+    RO -.-&gt;|&quot;permission denied&quot;| X[&quot;app_user · usage_counter&lt;br/&gt;chat_conversation · agent_memory&lt;br/&gt;spring_ai_chat_memory · sales · products&lt;br/&gt;stores · categories&lt;br/&gt;board_notice · activity_log&quot;]
 </pre>
 <p>La password di <code>agent_ro</code> viene da <code>AGENT_DB_PASSWORD</code> tramite il segnaposto Flyway <code>${agentPassword}</code>: per questo non può contenere apici né il simbolo <code>$</code>. Se il ruolo esiste già (altro database sullo stesso server) la migrazione ne aggiorna la password.</p>
 <h2>Quote</h2>
-<p>La tabella <code>usage_counter</code> ha una riga per utente, categoria (<code>chat</code>, <code>ai</code>, <code>index</code>) e giorno. L'incremento è una sola istruzione, quindi due richieste contemporanee non possono superare il limite:</p>
+<p>La tabella <code>usage_counter</code> ha una riga per utente, categoria (<code>chat</code>, <code>ai</code>, <code>index</code>) e giorno. Tutte le funzioni AI «a un colpo» (commento KPI, report mensile, recensioni, briefing, anomalie, ricerca nei documenti, bozza di avviso) condividono la categoria <code>ai</code> (30 al giorno); se il modello fallisce, la quota è restituita (<code>UsageLimiter.job</code>). L'incremento è una sola istruzione, quindi due richieste contemporanee non possono superare il limite:</p>
 <pre><code class="language-sql">INSERT INTO usage_counter (username, bucket, usage_day, used)
 VALUES (:u, :b, :day, 1)
 ON CONFLICT (username, bucket, usage_day)
@@ -585,7 +611,10 @@ DO UPDATE SET used = usage_counter.used + 1
 WHERE usage_counter.used &lt; :limit
 RETURNING used;      -- nessuna riga restituita = limite raggiunto
 </code></pre>
-<p>Il giorno è calcolato nel fuso <code>Europe/Rome</code>.</p></section><section id="doc-05"><h1>5. API</h1>
+<p>Il giorno è calcolato nel fuso <code>Europe/Rome</code>.</p>
+<h2>Dati di prova: tre anni di vendite</h2>
+<p><code>data/sales.csv</code> ha 54.872 righe, da 2023-12-01 a 2026-11-30, per un totale di 10.174.365,37 euro. Le 5.019 righe di settembre-novembre 2026 (866.593,63 euro) sono quelle originali del corso e restano invariate byte per byte; il resto è generato da <code>tools/generate_sales.py</code> con seme fisso (20261212), quindi il file si rigenera identico. Il generatore parte dalle basi di ogni negozio e giorno della settimana misurate sull'ultimo trimestre, applica stagionalità mensile, crescita annua per negozio (da -4% a +6%), rumore lognormale, chiusure per Natale, Capodanno e Pasqua e una chiusura di Desio dal 3 al 23 febbraio 2025 (utile per mostrare un negozio non comparabile nel LFL). Sono <strong>dati sintetici</strong>: rendono sensati i confronti sull'anno prima, non descrivono un'azienda reale.</p>
+<p><code>DataBootstrap</code> importa il CSV solo se la tabella <code>sales</code> è vuota. Chi ha già un database della versione 1.0 deve reimportare: «Importa il CSV nel database» con «Sostituisci tutto», oppure <code>docker compose down -v</code>.</p></section><section id="doc-05"><h1>5. API</h1>
 <h2>Sintesi</h2>
 <p>Tutte le API sono sotto <code>/api</code>, rispondono in JSON e richiedono la sessione (cookie <code>RETAIL_SESSION</code>). Le richieste che modificano dati richiedono anche l'header <code>X-XSRF-TOKEN</code> (valore del cookie <code>XSRF-TOKEN</code>). Gli errori hanno sempre la forma standard Problem Details (RFC 9457: <code>title</code>, <code>status</code>, <code>detail</code>) e non rivelano dettagli interni: l'errore tecnico completo resta nel log del server.</p>
 <h2>Autenticazione</h2>
@@ -625,11 +654,11 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 </tr>
 </tbody>
 </table>
-<h2>Funzioni (voci 1–15)</h2>
+<h2>Funzioni</h2>
 <table>
 <thead>
 <tr>
-<th>Voce</th>
+<th>Funzione</th>
 <th>Metodo e percorso</th>
 <th>Accesso</th>
 </tr>
@@ -641,87 +670,117 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 <td>utenti</td>
 </tr>
 <tr>
-<td>1</td>
+<td>Catalogo</td>
 <td><code>GET /api/catalog</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>2</td>
+<td>KPI di un prodotto</td>
 <td><code>GET /api/products/{sku}/kpi?quantity=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>3</td>
+<td>Sconto su uno scontrino</td>
 <td><code>GET /api/discount?amount=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>4</td>
+<td>Report settimanale</td>
 <td><code>GET /api/reports/weekly?date=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>5</td>
+<td>Fatturato per negozio</td>
 <td><code>GET /api/reports/by-store?from=&amp;to=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>6</td>
+<td>Classifica prodotti</td>
 <td><code>GET /api/reports/top-products?from=&amp;to=&amp;metric=&amp;limit=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>7</td>
+<td>Margine per categoria</td>
 <td><code>GET /api/reports/by-category?from=&amp;to=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>8</td>
+<td>Confronto tra due periodi</td>
 <td><code>GET /api/reports/compare?from1=&amp;to1=&amp;from2=&amp;to2=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>9</td>
+<td>Confronto LFL con l'anno prima</td>
+<td><code>GET /api/reports/lfl?from=&amp;to=</code> (periodo spostato di 364 giorni)</td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Simulatore di promozioni</td>
 <td><code>GET /api/promotions/simulate?sku=&amp;quantity=</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>10</td>
+<td>Vendita al banco</td>
 <td><code>POST /api/pos/sale</code></td>
 <td><strong>amministratori</strong></td>
 </tr>
 <tr>
-<td>11</td>
+<td>Esporta in CSV</td>
 <td><code>GET /api/reports/export?kind=&amp;from=&amp;to=</code> (CSV con BOM, separatore <code>;</code>)</td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>12</td>
+<td>Meteo e vendite</td>
 <td><code>GET /api/weather/impact?store=&amp;month=AAAA-MM</code> (usa Open-Meteo)</td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>13</td>
+<td>Sorgente dei dati</td>
 <td><code>GET /api/source</code> · <code>POST /api/source</code></td>
 <td>lettura utenti, cambio <strong>amministratori</strong></td>
 </tr>
 <tr>
-<td>14</td>
+<td>Importa il CSV</td>
 <td><code>POST /api/source/import</code></td>
 <td><strong>amministratori</strong></td>
 </tr>
 <tr>
-<td>15</td>
+<td>Analisi dal database</td>
 <td><code>GET /api/db/analysis?type=&amp;from=&amp;to=&amp;limit=</code></td>
 <td>utenti</td>
 </tr>
+<tr>
+<td>Calcolatrice commerciale</td>
+<td><code>GET /api/calc/margin?cost=&amp;price=</code> · <code>/api/calc/price?cost=&amp;margin=</code> · <code>/api/calc/vat?amount=&amp;rate=&amp;base=</code> (aliquote 22, 10, 5, 4; <code>NET</code> o <code>GROSS</code>) · <code>/api/calc/discount?price=&amp;pct=</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Soglia di riordino</td>
+<td><code>GET /api/reports/reorder?days=7..90&amp;target=7..60</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Anomalie (senza AI)</td>
+<td><code>GET /api/reports/outliers?days=7..90</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Bacheca avvisi</td>
+<td><code>GET /api/board</code> · <code>GET /api/board/latest</code> · <code>POST /api/board</code> · <code>DELETE /api/board/{id}</code></td>
+<td>lettura utenti, pubblicazione e eliminazione <strong>amministratori</strong></td>
+</tr>
+<tr>
+<td>Registro attività</td>
+<td><code>GET /api/admin/activity?limit=1..200</code></td>
+<td><strong>amministratori</strong></td>
+</tr>
 </tbody>
 </table>
-<h2>Intelligenza artificiale (voci 16–21)</h2>
+<h2>Intelligenza artificiale</h2>
 <table>
 <thead>
 <tr>
-<th>Voce</th>
+<th>Funzione</th>
 <th>Metodo e percorso</th>
 <th>Quota</th>
 <th>Accesso</th>
@@ -729,37 +788,61 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 </thead>
 <tbody>
 <tr>
-<td>16</td>
+<td>Commento ai KPI</td>
 <td><code>POST /api/ai/kpi-comment</code></td>
 <td><code>ai</code> (30/giorno)</td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>17</td>
+<td>Classifica le recensioni</td>
 <td><code>POST /api/ai/reviews</code></td>
 <td><code>ai</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>18</td>
+<td>Report mensile</td>
 <td><code>POST /api/ai/monthly-report</code></td>
 <td><code>ai</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>19</td>
+<td>Briefing del giorno</td>
+<td><code>POST /api/ai/briefing</code></td>
+<td><code>ai</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Anomalie con commento</td>
+<td><code>POST /api/ai/outliers</code> (corpo <code>{"days": 30}</code>)</td>
+<td><code>ai</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Cerca nei documenti</td>
+<td><code>POST /api/ai/doc-search</code> (corpo <code>{"query": "resi e cambi"}</code>, 3-200 caratteri; 409 se i documenti non sono indicizzati)</td>
+<td><code>ai</code></td>
+<td>utenti</td>
+</tr>
+<tr>
+<td>Bozza di avviso</td>
+<td><code>POST /api/ai/notice-draft</code> (corpo <code>{"topic": "..."}</code>, 5-300 caratteri)</td>
+<td><code>ai</code></td>
+<td><strong>amministratori</strong></td>
+</tr>
+<tr>
+<td>Agente</td>
 <td><code>POST /api/chat/agent</code></td>
 <td><code>chat</code> (20/giorno)</td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>21</td>
+<td>Assistente</td>
 <td><code>POST /api/chat/assistant</code></td>
 <td><code>chat</code></td>
 <td>utenti</td>
 </tr>
 <tr>
-<td>20</td>
+<td>Indicizza i documenti</td>
 <td><code>POST /api/docs/index</code></td>
 <td><code>index</code> (5/giorno)</td>
 <td><strong>amministratori</strong></td>
@@ -813,6 +896,10 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 <td>risorsa inesistente, <strong>oppure conversazione di un altro utente</strong></td>
 </tr>
 <tr>
+<td>409</td>
+<td>operazione non possibile nello stato attuale (per esempio documenti non indicizzati)</td>
+</tr>
+<tr>
 <td>429</td>
 <td>quota giornaliera esaurita</td>
 </tr>
@@ -864,7 +951,7 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 <tr>
 <td>Chiave OpenAI</td>
 <td>—</td>
-<td>solo voci 16–21</td>
+<td>solo le funzioni AI</td>
 </tr>
 </tbody>
 </table>
@@ -880,8 +967,8 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
     E --&gt; I[&quot;http://localhost:8080&quot;]
     H --&gt; I
     I --&gt; J[&quot;accedi come admin&quot;]
-    J --&gt; K[&quot;voce 20: indicizza i documenti&quot;]
-    K --&gt; L[&quot;prova il chatbot (voce 21)&quot;]
+    J --&gt; K[&quot;Indicizza i documenti (amministratore)&quot;]
+    K --&gt; L[&quot;prova l&#x27;assistente&quot;]
 </pre>
 <h2>Il container del database</h2>
 <p>Il container si chiama <strong><code>retail-insight-pgvector</code></strong> (immagine <code>pgvector/pgvector:pg16</code>): il nome dice a quale progetto appartiene e che cosa contiene. Il volume <code>retail-insight-pgdata</code> conserva i dati; la porta 5432 è esposta solo su <code>127.0.0.1</code>.</p>
@@ -908,7 +995,7 @@ docker compose down -v                             # ferma e CANCELLA i dati
 <td><code>AGENT_DB_PASSWORD</code> contiene <code>'</code> o <code>$</code></td>
 </tr>
 <tr>
-<td>Voci 16–21 rispondono 503</td>
+<td>Le funzioni AI rispondono 503</td>
 <td><code>OPENAI_API_KEY</code> vuota</td>
 </tr>
 <tr>
@@ -916,7 +1003,7 @@ docker compose down -v                             # ferma e CANCELLA i dati
 <td><code>OPENAI_BASE_URL</code> senza <code>/v1</code>, o nome del modello non disponibile per la tua chiave</td>
 </tr>
 <tr>
-<td>Il chatbot dice «esegui la voce 20»</td>
+<td>Il chatbot dice di indicizzare i documenti</td>
 <td>i documenti non sono ancora indicizzati</td>
 </tr>
 <tr>
@@ -943,12 +1030,12 @@ git grep -nE &quot;sk-[A-Za-z0-9_-]{20,}&quot;       # non deve trovare nulla
 <pre><code class="language-bash">python3 tools/build_pages.py
 </code></pre></section><section id="doc-07"><h1>7. Test e valutazione</h1>
 <h2>Sintesi</h2>
-<p>Il progetto ha tre livelli di verifica: <strong>136 test unitari</strong> (rapidi, senza database), <strong>31 test di integrazione</strong> (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e <strong>44 controlli end-to-end</strong> su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.</p>
+<p>Il progetto ha tre livelli di verifica: <strong>177 test unitari</strong> (rapidi, senza database), <strong>47 test di integrazione</strong> (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e <strong>67 controlli end-to-end</strong> su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.</p>
 <h2>Piramide dei test</h2>
 <pre class="mermaid">flowchart TB
-    E2E[&quot;44 controlli end-to-end&lt;br/&gt;tools/smoke_test.py su istanza avviata&lt;br/&gt;server OpenAI di prova&quot;]
-    IT[&quot;31 test di integrazione (*IT)&lt;br/&gt;mvn verify con TEST_DB_URL&lt;br/&gt;PostgreSQL reale, ModelGateway simulato&quot;]
-    UT[&quot;136 test unitari&lt;br/&gt;mvn test&lt;br/&gt;dominio, report, chunking, sanitizzazione, controllo numeri&quot;]
+    E2E[&quot;67 controlli end-to-end&lt;br/&gt;tools/smoke_test.py su istanza avviata&lt;br/&gt;server OpenAI di prova&quot;]
+    IT[&quot;47 test di integrazione (*IT)&lt;br/&gt;mvn verify con TEST_DB_URL&lt;br/&gt;PostgreSQL reale, ModelGateway simulato&quot;]
+    UT[&quot;177 test unitari&lt;br/&gt;mvn test&lt;br/&gt;dominio, report, chunking, sanitizzazione, controllo numeri&quot;]
     E2E --- IT --- UT
 </pre>
 <h2>Che cosa coprono i test di integrazione</h2>
@@ -966,15 +1053,19 @@ git grep -nE &quot;sk-[A-Za-z0-9_-]{20,}&quot;       # non deve trovare nulla
 </tr>
 <tr>
 <td><code>ReadOnlyDbIT</code> (3)</td>
-<td><code>agent_ro</code> legge vista e <code>doc_chunks</code>; <strong>non</strong> legge nessuna delle altre dieci relazioni (<code>permission denied</code>); non scrive né cancella né modifica lo schema</td>
+<td><code>agent_ro</code> legge vista e <code>doc_chunks</code>; <strong>non</strong> legge nessuna delle altre dodici relazioni (comprese <code>board_notice</code> e <code>activity_log</code>) (<code>permission denied</code>); non scrive né cancella né modifica lo schema</td>
 </tr>
 <tr>
 <td><code>ChatServiceIT</code> (12)</td>
 <td>fuori ambito rifiutato senza altre chiamate; domanda sui dati con lo strumento vero; cifra inventata → una riscrittura; cifra ancora errata → avviso; risposta senza strumenti scartata; citazioni solo di documenti letti; soglia di somiglianza; memoria tra i turni; conversazione altrui → 404; domanda vuota o troppo lunga; 21ª domanda → 429; errore del provider → domanda rimborsata</td>
 </tr>
 <tr>
+<td><code>NewFeaturesIT</code> (16)</td>
+<td>calcolatrice (valori e 400 su aliquote non ammesse); bacheca (pubblicazione solo amministratori, scadenza massima 365 giorni, eliminazione); registro (accessi e operazioni, leggibile solo dagli amministratori); riordino e anomalie su dati veri; LFL con Desio non comparabile a febbraio 2026 e dicembre 2023 senza l'anno prima; briefing con titoli di avviso neutralizzati, riscrittura e rimborso della quota in caso di errore; anomalie con commento; ricerca nei documenti; bozza di avviso</td>
+</tr>
+<tr>
 <td><code>DocsAndApiIT</code> (7)</td>
-<td>indicizzazione idempotente (8 file, 12 frammenti, 1536 dimensioni); menu con 21 voci; import all'avvio e report; input non valido → 400/404; CSV con BOM e anti formula-injection; operazioni riservate; errore del provider → 503</td>
+<td>indicizzazione idempotente (8 file, 12 frammenti, 1536 dimensioni); menu con 29 funzioni (<code>id</code> da 1 a 29, <code>key</code> uniche, solo due chat); import all'avvio e report; input non valido → 400/404; CSV con BOM e anti formula-injection; operazioni riservate; errore del provider → 503</td>
 </tr>
 </tbody>
 </table>
@@ -991,7 +1082,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <li>Che <code>gpt-6-luna</code> (o altro modello) scelga lo strumento giusto, rispetti il formato strutturato del router o scriva bene in italiano.</li>
 <li>Che <code>OPENAI_BASE_URL</code> e il percorso delle richieste siano giusti con il servizio reale: con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 il percorso osservato contro il server di prova è <code>base-url + /chat/completions</code>, quindi l'indirizzo deve contenere <code>/v1</code>.</li>
 <li>Che la soglia <code>RAG_MIN_SCORE=0.30</code> separi bene documenti pertinenti e non: il valore di partenza è una stima.</li>
-<li>Il comportamento sotto carico, e la voce nei browser reali.</li>
+<li>Il comportamento sotto carico, e la dettatura vocale nei browser reali.</li>
 </ul>
 <h2>Procedura di valutazione con il modello reale (SMART)</h2>
 <p>Da eseguire la prima volta che usi la chiave OpenAI. <strong>Specifica</strong>: 20 domande, in tre gruppi. <strong>Misurabile</strong>: una tabella con esito per domanda. <strong>Raggiungibile</strong>: 20 domande rientrano nel limite giornaliero di un solo utente. <strong>Rilevante</strong>: verifica proprio ciò che i test non coprono. <strong>Temporizzata</strong>: una sessione di circa 30 minuti.</p>
@@ -1007,7 +1098,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <tr>
 <td>Dati (8)</td>
 <td>«Quanto ha fatturato S1 a novembre?», «Qual è il negozio con il fatturato più alto a ottobre?», «Margine per categoria da settembre a novembre» …</td>
-<td>rotta DATA, cifre uguali a quelle della voce 5 o 7</td>
+<td>rotta DATA, cifre uguali a quelle di «Fatturato per negozio» o «Margine per categoria»</td>
 </tr>
 <tr>
 <td>Documenti (6)</td>
@@ -1021,7 +1112,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 </tr>
 </tbody>
 </table>
-<p>Criteri di accettazione: <strong>8/8</strong> cifre corrette nelle domande sui dati (confronto con le voci 5 e 7), <strong>5/6</strong> citazioni giuste, <strong>6/6</strong> rifiuti. Se i documenti giusti non emergono, abbassa <code>RAG_MIN_SCORE</code> a passi di 0,05; se emergono documenti non pertinenti, alzala. Annota il valore finale.</p>
+<p>Criteri di accettazione: <strong>8/8</strong> cifre corrette nelle domande sui dati (confronto con «Fatturato per negozio» e «Margine per categoria»), <strong>5/6</strong> citazioni giuste, <strong>6/6</strong> rifiuti. Se i documenti giusti non emergono, abbassa <code>RAG_MIN_SCORE</code> a passi di 0,05; se emergono documenti non pertinenti, alzala. Annota il valore finale.</p>
 <h2>Server OpenAI di prova</h2>
 <p><code>tools/mock-openai/mock_openai.py</code> (solo libreria standard di Python, porta 8089) imita <code>/v1/chat/completions</code> e <code>/v1/embeddings</code>: classifica la domanda per parole chiave, richiama gli strumenti passati dall'applicazione e compone una risposta con tabella e citazioni; gli embedding sono calcolati con hashing di parole. Serve a provare <strong>la struttura</strong> (percorsi, strumenti, controlli, interfaccia) senza chiave né costi; ogni risposta dichiara «risposta composta dal server di prova, non da un modello».</p></section><section id="doc-08"><h1>8. Decisioni e limiti</h1>
 <h2>Sintesi</h2>
@@ -1105,7 +1196,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <td>9b</td>
 <td><code>reasoning-effort: none</code></td>
 <td>lasciare il predefinito del modello (<code>medium</code>)</td>
-<td>con gpt-6-luna (e i modelli GPT-5.4+) Chat Completions accetta le funzioni <code>@Tool</code> solo con <code>none</code>, altrimenti 400 e quindi 503 nelle voci 19 e 21 (documentazione OpenAI del modello); il difetto è emerso al primo uso con la chiave reale</td>
+<td>con gpt-6-luna (e i modelli GPT-5.4+) Chat Completions accetta le funzioni <code>@Tool</code> solo con <code>none</code>, altrimenti 400 e quindi 503 nell'assistente e nell'agente (documentazione OpenAI del modello); il difetto è emerso al primo uso con la chiave reale</td>
 <td>niente ragionamento esteso: risposte più rapide ed economiche, ma meno profonde; per ragionare di più servirebbe l'API Responses (<code>OpenAiResponsesChatModel</code>), non provata qui</td>
 </tr>
 <tr>
@@ -1122,6 +1213,41 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <td>è la logica del corso, riusata dall'agente a riga di comando</td>
 <td>si azzerano al riavvio</td>
 </tr>
+<tr>
+<td>12</td>
+<td>Menu come dati, con nome breve (<code>key</code>) e senza numeri visibili</td>
+<td>una pagina React per funzione; numeri nel titolo</td>
+<td>aggiungere una funzione è una riga nel server; il numero serviva solo per «chiamare» la funzione, ora basta il nome</td>
+<td><code>id</code> e <code>key</code> da tenere coerenti (lo verifica <code>DocsAndApiIT</code>)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Anomalie con baseline locale: stesso giorno della settimana, stesso negozio, ±8 settimane, mediana e MAD</td>
+<td>media e deviazione standard su tutto il periodo</td>
+<td>nel commercio un sabato si confronta con i sabati; mediana e MAD non sono trascinate dai valori anomali</td>
+<td>servono almeno 6 giorni omologhi; con pochi campioni la soglia segnala più del dovuto (circa il 3,5% su 90 giorni)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Confronto LFL a 364 giorni, negozio comparabile se ha venduto in almeno il 90% dei giorni di entrambi i periodi</td>
+<td>stesso intervallo di date dell'anno prima</td>
+<td>364 giorni sono 52 settimane: stessi giorni della settimana; i negozi chiusi o aperti a metà periodo non falsano il totale</td>
+<td>la soglia del 90% è una scelta, non una norma contabile</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Briefing e bozza di avviso: il modello scrive, il codice calcola e verifica</td>
+<td>far calcolare le cifre al modello</td>
+<td>ogni numero del testo deve comparire nei dati passati; una riscrittura, poi avviso (stesso schema del chatbot)</td>
+<td>non coglie cifre giuste attribuite alla cosa sbagliata</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Bacheca e registro su tabelle senza <code>GRANT</code> ad <code>agent_ro</code></td>
+<td>un filtro nel codice</td>
+<td>il chatbot non può leggerle nemmeno per errore</td>
+<td>due tabelle da gestire in più</td>
+</tr>
 </tbody>
 </table>
 <h2>Limiti noti</h2>
@@ -1130,7 +1256,9 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <li><strong>Docker e Compose non sono stati eseguiti</strong> nell'ambiente in cui il progetto è stato scritto: <code>Dockerfile</code>, <code>docker-compose.yml</code> e il workflow CI sono scritti ma non provati. L'applicazione e il database (PostgreSQL 16 con pgvector) sono invece stati eseguiti senza Docker.</li>
 <li><strong>Il filtro del fuori ambito è probabilistico.</strong> Le garanzie rigide sono: nessuno strumento di rete, nessun SQL libero, permessi del database.</li>
 <li><strong>Un solo nodo.</strong> Il blocco dopo i tentativi e le quote sono nel database e reggono più istanze; le sessioni no (sono in memoria): per più istanze servirebbe Spring Session.</li>
-<li><strong>Dati di prova.</strong> Vendite e recensioni sono generate per l'esercizio; i documenti aziendali sono di fantasia.</li>
+<li><strong>Dati di prova.</strong> Le vendite coprono tre anni: gli ultimi tre mesi sono quelli originali del corso, il resto è generato in modo pseudo-casuale (<code>tools/generate_sales.py</code>). Recensioni e documenti aziendali sono di fantasia. Confronto LFL e anomalie mostrano il metodo, non il comportamento di una catena vera.
+   - Le anomalie sono un segnale da verificare (chiusure, errori di cassa, promozioni), non una diagnosi; il commento AI non propone cause.
+   - Il registro attività conserva 90 giorni e non contiene testo delle domande al chatbot né password.</li>
 <li><strong>Accessibilità e telefono.</strong> L'interfaccia è responsive (Tabler) ma non è stata verificata con uno screen reader.</li>
 </ol>
 <h2>Possibili sviluppi (SMART)</h2>
@@ -1164,7 +1292,108 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <td>2 settimane</td>
 </tr>
 </tbody>
-</table></section>
+</table></section><section id="doc-09"><h1>9. Funzioni aggiunte nella versione 1.1</h1>
+<h2>Sintesi</h2>
+<p>La versione 1.1 porta le funzioni da 21 a 29 e riorganizza la home. Quattro funzioni sono <strong>senza AI</strong> (calcolatrice commerciale, bacheca avvisi, soglia di riordino, registro attività) e quattro <strong>con AI</strong> (briefing del giorno, anomalie nelle vendite, cerca nei documenti, bozza di avviso). Sono pensate per un responsabile commerciale: cifre calcolate dal codice, modello usato solo per scrivere o per cercare. Le vendite si confrontano <strong>a parità di perimetro (LFL)</strong>, come si fa nel commercio, e i dati di prova coprono tre anni perché il confronto con l'anno prima abbia senso.</p>
+<h2>Principio comune: il codice calcola, il modello scrive</h2>
+<pre class="mermaid">flowchart LR
+    DB[(&quot;Vendite&lt;br/&gt;3 anni&quot;)] --&gt; CALC[&quot;Calcolo nel codice&lt;br/&gt;(funzioni pure, testate)&quot;]
+    CALC --&gt; TAB[&quot;Tabella dei fatti&lt;br/&gt;numeri e percentuali ammessi&quot;]
+    TAB --&gt; LLM[&quot;Modello:&lt;br/&gt;scrive il testo&quot;]
+    LLM --&gt; GUARD{&quot;NumberGuard:&lt;br/&gt;ogni cifra è nei fatti?&quot;}
+    GUARD --&gt;|sì| OUT[&quot;Markdown pulito&lt;br/&gt;(senza link né HTML)&quot;]
+    GUARD --&gt;|no| RETRY[&quot;una riscrittura&lt;br/&gt;con l&#x27;elenco delle cifre errate&quot;] --&gt; GUARD2{&quot;ancora errate?&quot;}
+    GUARD2 --&gt;|no| OUT
+    GUARD2 --&gt;|sì| WARN[&quot;testo + avviso:&lt;br/&gt;verifica a mano&quot;]
+</pre>
+<p>È lo stesso schema del chatbot (documentazione/03). Il controllo coglie le cifre inventate, non quelle giuste attribuite alla cosa sbagliata: per questo il testo è sempre accompagnato dalla tabella o dalla nota che dichiara i dati usati.</p>
+<h2>Confronto a parità di perimetro (LFL)</h2>
+<p>Funzione «Confronto tra due periodi», azione «Confronto LFL con l'anno prima» (<code>GET /api/reports/lfl?from=&amp;to=</code>).</p>
+<pre class="mermaid">flowchart TB
+    P[&quot;Periodo scelto&lt;br/&gt;es. 1-30 novembre 2026&quot;] --&gt; S[&quot;Stesso periodo spostato di 364 giorni&lt;br/&gt;(52 settimane: stessi giorni della settimana)&quot;]
+    S --&gt; C{&quot;Per ogni negozio:&lt;br/&gt;ha venduto in almeno il 90% dei giorni&lt;br/&gt;di entrambi i periodi?&quot;}
+    C --&gt;|sì| COMP[&quot;comparabile:&lt;br/&gt;entra nel totale LFL&quot;]
+    C --&gt;|no| NON[&quot;non comparabile:&lt;br/&gt;mostrato, escluso dal totale&quot;]
+    COMP --&gt; TOT[&quot;variazione LFL = somma dei periodi dei soli comparabili&quot;]
+</pre>
+<ul>
+<li>Si usano 364 giorni e non un anno di calendario perché il 1° novembre 2026 è una domenica e il 1° novembre 2025 un sabato: il confronto sarebbe falsato dal giorno della settimana.</li>
+<li>Un negozio chiuso per lavori (Desio, 3-23 febbraio 2025, nei dati di prova) non fa sembrare enorme la crescita dell'anno dopo: resta in tabella con l'indicazione «non comparabile».</li>
+<li>Se l'anno prima non è nei dati (per esempio dicembre 2023, il primo mese), la funzione lo dichiara invece di calcolare.</li>
+<li>La soglia del 90% (<code>LikeForLike.MIN_OPEN_SHARE</code>) è una scelta di progetto, non una definizione contabile.</li>
+</ul>
+<h2>Anomalie nelle vendite</h2>
+<p>Funzione «Anomalie nelle vendite»: «Mostra le anomalie» (senza AI, <code>GET /api/reports/outliers?days=</code>) e «Commenta con l'AI» (<code>POST /api/ai/outliers</code>).</p>
+<p>Un giorno è anomalo se l'incasso di quel negozio si discosta dal <strong>normale per quel giorno della settimana</strong>. La baseline è locale: i giorni omologhi (stesso negozio, stesso giorno della settimana) delle otto settimane prima e dopo; la finestra è centrata sul giorno e <strong>lo comprende</strong>, come in una media mobile, il che rende il test un po' più prudente.</p>
+<pre class="mermaid">flowchart LR
+    D[&quot;Giorno-negozio&lt;br/&gt;es. Monza, venerdì 13/11&quot;] --&gt; W[&quot;Omologhi: venerdì di Monza&lt;br/&gt;nelle 8 settimane prima e dopo&lt;br/&gt;(minimo 6, altrimenti si salta)&quot;]
+    W --&gt; M[&quot;mediana&quot;] --&gt; Z[&quot;z = 0,6745 × (incasso − mediana) / MAD&quot;]
+    W --&gt; MAD[&quot;MAD = scarto assoluto mediano&quot;] --&gt; Z
+    Z --&gt; T{&quot;|z| ≥ 3,5 ?&quot;}
+    T --&gt;|sì| A[&quot;anomalia:&lt;br/&gt;sopra o sotto il solito&quot;]
+    T --&gt;|no| N[&quot;normale&quot;]
+</pre>
+<p>Perché non media e deviazione standard su tutto il periodo: un sabato di saldi sembrerebbe «anomalo» rispetto a un martedì qualunque, e pochi valori estremi trascinano media e deviazione. Mediana e MAD sono robuste (punteggio z modificato, Iglewicz e Hoaglin).</p>
+<p><strong>Limiti.</strong> Con circa 17 omologhi la stima è rumorosa: sui dati di prova la soglia segnala circa il 3,5% dei giorni-negozio su 90 giorni, più di quanto prevederebbe una distribuzione normale. L'AI riceve la tabella già calcolata, scrive un commento breve e <strong>non propone cause</strong> (chiusure, errori di cassa e promozioni sono ipotesi da verificare da una persona). Se non ci sono anomalie il modello non viene nemmeno chiamato.</p>
+<h2>Briefing del giorno</h2>
+<p><code>POST /api/ai/briefing</code>. Il codice (<code>BriefingFacts</code>) calcola per l'ultimo giorno con vendite: fatturato, confronto con la media degli stessi giorni della settimana delle otto settimane precedenti e con il giorno omologo dell'anno prima (364 giorni, solo sui negozi che hanno venduto in entrambi i giorni), negozio migliore, prodotto più venduto, fino a tre prodotti urgenti (scorta per meno di 7 giorni) e i titoli degli ultimi avvisi in bacheca. Il modello trasforma quei fatti in poche righe.</p>
+<p>Due difese contro i testi scritti da persone: i <strong>titoli degli avvisi</strong> sono dati, non istruzioni (il prompt lo dichiara e <code>QuestionRouter.neutralize</code> sostituisce <code>&lt;</code> e <code>&gt;</code> con ‹ e ›, così un titolo non può chiudere il tag <code>&lt;briefing&gt;</code>); e ogni cifra del testo deve comparire nei fatti. Se il modello fallisce la quota è restituita.</p>
+<h2>Calcolatrice commerciale</h2>
+<p>Quattro azioni, tutte formule dichiarate nelle note del risultato (<code>CommercialCalculator</code>, <code>GET /api/calc/...</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Azione</th>
+<th>Formula</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Margine di un prodotto</td>
+<td>margine = (prezzo − costo) / prezzo</td>
+<td>si distingue dal <strong>ricarico</strong> = (prezzo − costo) / costo</td>
+</tr>
+<tr>
+<td>Prezzo per un margine voluto</td>
+<td>prezzo = costo / (1 − margine)</td>
+<td>il margine deve essere inferiore al 100%</td>
+</tr>
+<tr>
+<td>IVA</td>
+<td>aggiungi o scorpora (aliquote 22, 10, 5, 4)</td>
+<td><code>NET</code>: l'importo è senza IVA; <code>GROSS</code>: con IVA</td>
+</tr>
+<tr>
+<td>Sconto</td>
+<td>prezzo × (1 − sconto)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Esempio: costo 60 euro, margine voluto 40% → prezzo 100 euro (non 84 euro: il 40% sul costo darebbe un margine del 28,6% sul prezzo).</p>
+<h2>Soglia di riordino</h2>
+<p><code>GET /api/reports/reorder?days=&amp;target=</code>. Per ogni prodotto: media di pezzi venduti al giorno nella finestra (7-90 giorni), giorni di copertura con la scorta attuale, pezzi da ordinare per arrivare ai giorni voluti (7-60). Stato: <strong>Urgente</strong> sotto 7 giorni di copertura, <strong>Attenzione</strong>, <strong>Ok</strong>, <strong>Senza vendite</strong>.</p>
+<p>È un calcolo volutamente semplice: niente stagionalità né tempi di consegna del fornitore. Segnala i prodotti da guardare, non sostituisce un sistema di approvvigionamento. Le scorte sono quelle in memoria dell'applicazione (decisione 11 in documentazione/08).</p>
+<h2>Bacheca avvisi e registro attività</h2>
+<ul>
+<li><strong>Bacheca</strong>: tutti leggono, solo gli amministratori pubblicano ed eliminano. Titolo fino a 120 caratteri, testo fino a 600 in chiaro (niente Markdown né HTML), livello <code>INFO</code> o <code>IMPORTANTE</code>, scadenza facoltativa entro 365 giorni. Gli ultimi avvisi attivi compaiono nella home. L'interfaccia mostra solo testo: non interpreta HTML.</li>
+<li><strong>Bozza di avviso</strong> (solo amministratori): l'AI propone titolo e testo da un argomento di 5-300 caratteri. Prima di mostrarli, ogni numero deve comparire nell'argomento; link, HTML e Markdown sono rimossi (<code>NoticeDraft.plain</code>). La bozza <strong>non viene pubblicata</strong>: la rilegge e la pubblica una persona.</li>
+<li><strong>Registro attività</strong> (solo amministratori): accessi riusciti, vendite al banco, importazioni, indicizzazioni, avvisi pubblicati ed eliminati; righe di 90 giorni al massimo, ripulite a ogni accesso. Non contiene password né testo delle domande al chatbot. Non ha una chiave esterna verso gli utenti, quindi sopravvive alla cancellazione di un account.</li>
+</ul>
+<p>Le due tabelle non sono concesse ad <code>agent_ro</code> (migrazione <code>V6</code>): il chatbot non può leggerle.</p>
+<h2>Cerca nei documenti</h2>
+<p><code>POST /api/ai/doc-search</code>. Ricerca per somiglianza (embedding) sui frammenti dei documenti aziendali, con l'utente a sola lettura; restituisce i passaggi più vicini con il file di provenienza. Non genera testo: l'unica chiamata al modello è l'embedding della query. Se i documenti non sono indicizzati risponde 409 con l'indicazione di usare «Indicizza i documenti».</p>
+<h2>Interfaccia della home</h2>
+<pre class="mermaid">flowchart TB
+    H[&quot;Home&quot;] --&gt; A[&quot;Riquadro «Chiedi qualcosa»&lt;br/&gt;assistente · agente · domande rimaste&quot;]
+    H --&gt; B[&quot;In bacheca&lt;br/&gt;ultimi avvisi attivi&quot;]
+    H --&gt; G[&quot;Schede per gruppo (schede a linguetta)&lt;br/&gt;+ ricerca per nome&quot;]
+    G --&gt; I[&quot;Scheda: icona, nome, descrizione&lt;br/&gt;scintille = usa l&#x27;AI · lucchetto = riservata&quot;]
+</pre>
+<p>Le schede non hanno numeri; l'indirizzo di una funzione è il suo nome breve (<code>#/voce/anomalie</code>). La disposizione (schede per gruppo con riquadro «Chiedi qualcosa» e bacheca) è la proposta C tra le tre presentate; è stata scelta dall'autore del progetto dopo aver giudicato caotica la home della 1.0, che mostrava tutte le funzioni insieme.</p>
+<h2>Verifica</h2>
+<p>Nuovi test: 41 unitari (<code>CommercialCalculatorTest</code>, <code>ReorderPlannerTest</code>, <code>RevenueOutliersTest</code>, <code>LikeForLikeTest</code>, <code>BriefingFactsTest</code>, <code>NoticeDraftServiceTest</code>, <code>DocSearchServiceTest</code>), 16 di integrazione (<code>NewFeaturesIT</code>) e 23 controlli aggiuntivi nello smoke test, eseguiti con un server OpenAI di prova. Non provato con il modello reale: tono e qualità di briefing, commento alle anomalie e bozza di avviso.</p></section>
 </div>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
