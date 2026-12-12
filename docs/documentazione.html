@@ -787,6 +787,7 @@ RETURNING used;      -- nessuna riga restituita = limite raggiunto
 }
 </code></pre>
 <h2>Errori</h2>
+<p>Le risposte generate dai controller usano Problem Details (RFC 9457). Le risposte prodotte direttamente da Spring Security (login fallito, 401 senza sessione, 403 per CSRF o ruolo) hanno un corpo più semplice, <code>{"error": "..."}</code>, o nessun corpo.</p>
 <table>
 <thead>
 <tr>
@@ -942,11 +943,11 @@ git grep -nE &quot;sk-[A-Za-z0-9_-]{20,}&quot;       # non deve trovare nulla
 <pre><code class="language-bash">python3 tools/build_pages.py
 </code></pre></section><section id="doc-07"><h1>7. Test e valutazione</h1>
 <h2>Sintesi</h2>
-<p>Il progetto ha tre livelli di verifica: <strong>136 test unitari</strong> (rapidi, senza database), <strong>30 test di integrazione</strong> (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e <strong>44 controlli end-to-end</strong> su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.</p>
+<p>Il progetto ha tre livelli di verifica: <strong>136 test unitari</strong> (rapidi, senza database), <strong>31 test di integrazione</strong> (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e <strong>44 controlli end-to-end</strong> su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.</p>
 <h2>Piramide dei test</h2>
 <pre class="mermaid">flowchart TB
     E2E[&quot;44 controlli end-to-end&lt;br/&gt;tools/smoke_test.py su istanza avviata&lt;br/&gt;server OpenAI di prova&quot;]
-    IT[&quot;30 test di integrazione (*IT)&lt;br/&gt;mvn verify con TEST_DB_URL&lt;br/&gt;PostgreSQL reale, ModelGateway simulato&quot;]
+    IT[&quot;31 test di integrazione (*IT)&lt;br/&gt;mvn verify con TEST_DB_URL&lt;br/&gt;PostgreSQL reale, ModelGateway simulato&quot;]
     UT[&quot;136 test unitari&lt;br/&gt;mvn test&lt;br/&gt;dominio, report, chunking, sanitizzazione, controllo numeri&quot;]
     E2E --- IT --- UT
 </pre>
@@ -1099,6 +1100,13 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <td><code>temperature</code> fissa</td>
 <td>i modelli gpt-5 non la accettano (documentazione Spring AI)</td>
 <td>meno controllo sulla variabilità</td>
+</tr>
+<tr>
+<td>9b</td>
+<td><code>reasoning-effort: none</code></td>
+<td>lasciare il predefinito del modello (<code>medium</code>)</td>
+<td>con gpt-6-luna (e i modelli GPT-5.4+) Chat Completions accetta le funzioni <code>@Tool</code> solo con <code>none</code>, altrimenti 400 e quindi 503 nelle voci 19 e 21 (documentazione OpenAI del modello); il difetto è emerso al primo uso con la chiave reale</td>
+<td>niente ragionamento esteso: risposte più rapide ed economiche, ma meno profonde; per ragionare di più servirebbe l'API Responses (<code>OpenAiResponsesChatModel</code>), non provata qui</td>
 </tr>
 <tr>
 <td>10</td>

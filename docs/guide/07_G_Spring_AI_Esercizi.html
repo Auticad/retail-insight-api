@@ -227,7 +227,7 @@ details.sol>summary{cursor:pointer}
 <p>Con <code>/v1</code> corretto la risposta arriva; senza, l'errore è 404 dal provider e l'app risponde <strong>503</strong> con un messaggio generico (nessun dettaglio della richiesta).</p><p><strong>Il codice, in breve.</strong></p>
 <p>Spring AI 2.0.3 con l'SDK OpenAI non aggiunge <code>/v1</code>: il percorso è <code>base-url + /chat/completions</code>.</p>
 <details class="sol"><summary>Soluzione e commento</summary>
-<p>Verifica anche che <code>git status</code> non mostri <code>.env</code>. Con la chiave assente l'applicazione parte comunque e le funzioni AI rispondono 503: il resto del menu continua a funzionare.</p></details>
+<p>Poi prova la voce 19 o la 21: usano strumenti e con <code>gpt-6-luna</code> funzionano solo con <code>OPENAI_REASONING_EFFORT=none</code> (predefinito nel progetto). Verifica anche che <code>git status</code> non mostri <code>.env</code>. Con la chiave assente l'applicazione parte comunque e le funzioni AI rispondono 503: il resto del menu continua a funzionare.</p></details>
 </div>
 <div class="ex" id="es5">
 <p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 5 · Output strutturato con un enum</p>

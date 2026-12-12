@@ -17,6 +17,7 @@ Le scelte seguono un criterio: ciò che dev'essere garantito lo garantisce il co
 | 7 | Web Speech API del browser | servizio vocale di OpenAI | nessun costo, nessuna chiave, nessun audio che passa dal nostro server | qualità e disponibilità dipendono dal browser; in Chrome l'audio va ai server del browser |
 | 8 | OpenAI per chat ed embedding | Ollama locale | richiesta dell'esercizio; un unico fornitore semplifica la configurazione | costo per token, dati inviati a un servizio esterno |
 | 9 | Nessuna temperatura impostata | `temperature` fissa | i modelli gpt-5 non la accettano (documentazione Spring AI) | meno controllo sulla variabilità |
+| 9b | `reasoning-effort: none` | lasciare il predefinito del modello (`medium`) | con gpt-6-luna (e i modelli GPT-5.4+) Chat Completions accetta le funzioni `@Tool` solo con `none`, altrimenti 400 e quindi 503 nelle voci 19 e 21 (documentazione OpenAI del modello); il difetto è emerso al primo uso con la chiave reale | niente ragionamento esteso: risposte più rapide ed economiche, ma meno profonde; per ragionare di più servirebbe l'API Responses (`OpenAiResponsesChatModel`), non provata qui |
 | 10 | `docs/` riservata a GitHub Pages; documenti aziendali in `knowledge/` | tutto in `docs/` | Pages pubblica `docs/`: i documenti da indicizzare non devono finire sul sito | — |
 | 11 | Catalogo e scorte in memoria | tabelle di inventario | è la logica del corso, riusata dall'agente a riga di comando | si azzerano al riavvio |
 

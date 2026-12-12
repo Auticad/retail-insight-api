@@ -18,7 +18,7 @@ Applicazione web didattica su vendite di una catena di negozi: **21 funzioni** s
 | **Che cosa fa** | Catalogo, KPI, sconti, promozioni, report per negozio / prodotto / categoria, export CSV, vendita al banco, analisi dal database; commenti, classificazioni e report generati con Spring AI e OpenAI; chatbot su dati e documenti aziendali |
 | **Come è fatto** | Spring Boot 4.1 · Spring AI 2.0 · PostgreSQL 16 con pgvector · Flyway · React 19 + Tabler · Docker Compose |
 | **Dove la sicurezza conta** | Login con sessione e CSRF, password con BCrypt, blocco dopo 5 tentativi, utente del database a sola lettura per il chatbot, nessuna chiamata verso l'esterno dagli strumenti del chatbot |
-| **Stato della verifica** | 136 test unitari e 30 di integrazione su PostgreSQL reale; prova end-to-end con un server OpenAI simulato. **Mai provato con la chiave OpenAI reale**: vedi [Limiti noti](#limiti-noti) |
+| **Stato della verifica** | 136 test unitari e 31 di integrazione su PostgreSQL reale; prova end-to-end con un server OpenAI simulato. **Mai provato con la chiave OpenAI reale**: vedi [Limiti noti](#limiti-noti) |
 
 ## Screenshot
 
@@ -168,6 +168,7 @@ Tutte le impostazioni sono variabili d'ambiente (o righe del file `.env`, mai pu
 | `OPENAI_API_KEY` | chiave OpenAI; senza, le voci 16–21 rispondono 503 e il resto funziona | vuota |
 | `OPENAI_BASE_URL` | **deve terminare con `/v1`** | `https://api.openai.com/v1` |
 | `OPENAI_CHAT_MODEL` | modello di chat | `gpt-6-luna` |
+| `OPENAI_REASONING_EFFORT` | ragionamento del modello; con `gpt-6-luna` le funzioni (voci 19 e 21) in Chat Completions richiedono `none` | `none` |
 | `DB_PASSWORD` | password del proprietario del database | obbligatoria |
 | `AGENT_DB_PASSWORD` | password dell'utente a sola lettura (senza `'` né `$`) | obbligatoria |
 | `APP_ADMIN_PASSWORD` | password dell'amministratore, almeno 12 caratteri | nessun amministratore |
@@ -189,7 +190,7 @@ Dettagli e modello delle minacce: [documentazione/02-sicurezza.md](documentazion
 
 ```bash
 mvn test                                                         # 136 test unitari
-TEST_DB_URL=jdbc:postgresql://localhost:5432/retail_test mvn verify   # + 30 di integrazione su PostgreSQL reale
+TEST_DB_URL=jdbc:postgresql://localhost:5432/retail_test mvn verify   # + 31 di integrazione su PostgreSQL reale
 python3 tools/smoke_test.py                                      # 44 controlli end-to-end su un'istanza avviata
 ```
 

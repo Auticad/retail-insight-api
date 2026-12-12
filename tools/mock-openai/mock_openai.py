@@ -209,6 +209,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send({"object": "list", "data": data, "model": body.get("model", "mock"),
                                "usage": {"prompt_tokens": 1, "total_tokens": 1}})
         if path.endswith("/chat/completions"):
+            # Come i modelli GPT-5.4 e successivi (es. gpt-6-luna): in Chat Completions le funzioni (tools) si possono usare
+            # solo con reasoning_effort = "none"; il predefinito del modello è "medium", quindi senza l'impostazione l'errore è 400.
+            if body.get("tools") and body.get("reasoning_effort") != "none":
+                return self._send({"error": {"message": "Function calling with reasoning_effort other than 'none' is not supported "
+                                                         "in Chat Completions for this model. Use the Responses API.",
+                                             "type": "invalid_request_error", "param": "reasoning_effort", "code": None}}, 400)
             r = chat(body)
             msg = {"role": "assistant", "content": r.get("content")}
             finish = "stop"

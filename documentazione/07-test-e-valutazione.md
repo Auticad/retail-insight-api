@@ -2,14 +2,14 @@
 
 ## Sintesi
 
-Il progetto ha tre livelli di verifica: **136 test unitari** (rapidi, senza database), **30 test di integrazione** (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e **44 controlli end-to-end** su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.
+Il progetto ha tre livelli di verifica: **136 test unitari** (rapidi, senza database), **31 test di integrazione** (PostgreSQL con pgvector reale, modello OpenAI sostituito da un doppione) e **44 controlli end-to-end** su un'istanza avviata. Nessuno di questi usa il modello reale: la qualità delle risposte con OpenAI si valuta con la procedura descritta in fondo.
 
 ## Piramide dei test
 
 ```mermaid
 flowchart TB
     E2E["44 controlli end-to-end<br/>tools/smoke_test.py su istanza avviata<br/>server OpenAI di prova"]
-    IT["30 test di integrazione (*IT)<br/>mvn verify con TEST_DB_URL<br/>PostgreSQL reale, ModelGateway simulato"]
+    IT["31 test di integrazione (*IT)<br/>mvn verify con TEST_DB_URL<br/>PostgreSQL reale, ModelGateway simulato"]
     UT["136 test unitari<br/>mvn test<br/>dominio, report, chunking, sanitizzazione, controllo numeri"]
     E2E --- IT --- UT
 ```

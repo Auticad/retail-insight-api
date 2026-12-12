@@ -19,6 +19,9 @@ spring:
       base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
       chat:
         model: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+        # I modelli GPT-5.4 e successivi (compreso gpt-6-luna) in Chat Completions accettano le funzioni (@Tool) solo con
+        # reasoning_effort = none; il predefinito del modello è medium e le voci 19 e 21 darebbero 503.
+        reasoning-effort: ${OPENAI_REASONING_EFFORT:none}
       embedding:
         model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
     vectorstore:
