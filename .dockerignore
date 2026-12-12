@@ -1,0 +1,10 @@
+.git
+.github
+target
+frontend/node_modules
+frontend/dist
+.env
+.env.*
+docs
+documentazione
+/README.md

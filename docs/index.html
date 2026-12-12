@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Insight API · Spring Boot, Spring AI, React e Tabler</title>
+<meta name="description" content="Applicazione web didattica: 21 funzioni su dati di vendita, accesso protetto con Spring Security e un chatbot che risponde solo sul contenuto del database.">
+<style>
+:root{--accent:#206bc4;--ink:#1d273b;--muted:#5c677d;--line:#e6e8ec;--soft:#f6f8fb}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+header.top strong{margin-right:auto;font-size:17px}
+header.top a{color:var(--ink);text-decoration:none;font-size:14.5px}
+header.top a:hover{color:var(--accent)}
+.hero{padding:56px 0 34px}
+.hero h1{font-size:40px;line-height:1.15;margin:0 0 14px}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:760px;margin:0 0 22px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 18px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600;font-size:15px}
+.btn.primary{background:var(--accent);color:#fff}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section h2{font-size:26px;margin:0 0 6px}
+section p.sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:#fff}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#eaf1fb;color:var(--accent);margin:0 4px 4px 0}
+figure{margin:0}
+figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.note{background:#fff8e1;border-left:3px solid #e6a817;padding:10px 14px;border-radius:0 6px 6px 0;font-size:15px;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+pre{background:var(--soft);border-left:3px solid var(--accent);padding:12px 14px;overflow-x:auto;border-radius:0 6px 6px 0;font-size:13.5px}
+code{font-family:"IBM Plex Mono",Consolas,monospace}
+pre.mermaid{background:#fff;border:1px solid var(--line);text-align:center;padding:14px;border-radius:8px}
+footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+@media(max-width:560px){.g2{grid-template-columns:1fr}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <strong>Retail Insight API</strong>
+  <a href="#funzioni">Funzioni</a><a href="#screenshot">Screenshot</a><a href="#chatbot">Chatbot</a><a href="#avvio">Avvio</a>
+  <a href="documentazione.html">Documentazione</a><a href="guide/">Guide del corso</a><a href="#about">About</a>
+  <a href="https://github.com/Auticad/retail-insight-api">GitHub</a>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+  <h1>Dati di vendita, accesso protetto e un chatbot che parla solo del tuo database</h1>
+  <p class="lead">Applicazione web didattica con <strong>21 funzioni</strong> scelte da un'interfaccia React (Tabler), login con Spring Security e un assistente costruito con Spring AI e OpenAI: risponde in Markdown, si ascolta con la voce e ha un limite di 20 domande al giorno.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/Auticad/retail-insight-api">Codice su GitHub</a>
+    <a class="btn" href="documentazione.html">Leggi la documentazione</a>
+    <a class="btn" href="guide/">Guide del corso</a>
+  </div>
+</div>
+
+<section id="funzioni">
+  <h2>Le 21 funzioni</h2>
+  <p class="sub">Un tasto per ogni voce del menu di console del corso. L'elenco, i parametri e i permessi arrivano dal server: l'interfaccia non ha una pagina scritta a mano per voce.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Prodotti</h3><p>Catalogo, KPI di un prodotto, sconto su uno scontrino, simulatore di promozioni.</p><p><span class="tag">voci 1, 2, 3, 9</span></p></div>
+    <div class="card"><h3>Report</h3><p>Settimanale, per negozio, classifica prodotti, margine per categoria, confronto tra due periodi.</p><p><span class="tag">voci 4–8</span></p></div>
+    <div class="card"><h3>Dati</h3><p>Meteo e vendite, sorgente dei dati (CSV o database), importazione, analisi SQL fisse.</p><p><span class="tag">voci 12–15</span></p></div>
+    <div class="card"><h3>Operazioni</h3><p>Vendita al banco, esportazione CSV per Excel, indicizzazione dei documenti.</p><p><span class="tag">voci 10, 11, 20</span><span class="tag">scrittura: solo amministratori</span></p></div>
+    <div class="card"><h3>Intelligenza artificiale</h3><p>Commento ai KPI, classificazione delle recensioni, report mensile, agente con memoria, assistente su dati e documenti.</p><p><span class="tag">voci 16–19, 21</span><span class="tag">Spring AI + OpenAI</span></p></div>
+    <div class="card"><h3>Sicurezza</h3><p>Sessione e CSRF, BCrypt, blocco dopo 5 tentativi, ruoli ADMIN e USER, utente del database a sola lettura per il chatbot.</p><p><span class="tag">Spring Security 7</span></p></div>
+  </div>
+</section>
+
+<section id="screenshot">
+  <h2>Screenshot</h2>
+  <div class="note">Gli screenshot sono stati generati con il <strong>server OpenAI di prova</strong> incluso nel repository, non con un modello reale: le risposte del chatbot e dei report AI mostrano la struttura, non la qualità di un modello.</div>
+  <div class="grid g2">
+    <figure><img src="assets/screenshots/01-login.png" alt="Pagina di accesso" loading="lazy"><figcaption>Accesso con credenziali; messaggio di errore generico.</figcaption></figure>
+    <figure><img src="assets/screenshots/02-home.png" alt="Home con le 21 funzioni" loading="lazy"><figcaption>Le 21 funzioni, raggruppate; le voci riservate sono segnalate.</figcaption></figure>
+    <figure><img src="assets/screenshots/05-chat.png" alt="Chatbot" loading="lazy"><figcaption>Chatbot: dati in tabella Markdown, documenti con fonte, rifiuto del fuori ambito, domande rimaste.</figcaption></figure>
+    <figure><img src="assets/screenshots/06-report-ai.png" alt="Report mensile generato con l'AI" loading="lazy"><figcaption>Report mensile in Markdown con cifre controllate.</figcaption></figure>
+    <figure><img src="assets/screenshots/03-classifica.png" alt="Classifica prodotti" loading="lazy"><figcaption>Classifica dei prodotti.</figcaption></figure>
+    <figure><img src="assets/screenshots/04-negozi.png" alt="Fatturato per negozio" loading="lazy"><figcaption>Fatturato per negozio.</figcaption></figure>
+    <figure><img src="assets/screenshots/07-recensioni.png" alt="Classificazione delle recensioni" loading="lazy"><figcaption>Classificazione delle recensioni.</figcaption></figure>
+    <figure><img src="assets/screenshots/09-commento-kpi.png" alt="Commento ai KPI" loading="lazy"><figcaption>Commento ai KPI del mese.</figcaption></figure>
+  </div>
+</section>
+
+<section id="chatbot">
+  <h2>Un chatbot con confini veri</h2>
+  <p class="sub">Il chatbot risponde solo su dati di vendita e documenti aziendali. Il confine non è una frase nel prompt: è fatto di strumenti con query fisse, di un utente di database a sola lettura e di controlli sull'output.</p>
+<pre class="mermaid">
+flowchart LR
+    subgraph Browser
+        UI["React + Tabler<br/>Markdown · Web Speech API"]
+    end
+    subgraph "Spring Boot 4.1"
+        SEC["Spring Security<br/>sessione · CSRF · ruoli"]
+        API["Controller REST"]
+        AI["Servizi AI<br/>router · strumenti · controlli"]
+        DOM["Dominio e report"]
+    end
+    subgraph "PostgreSQL 16 + pgvector"
+        OWN[("Utente proprietario")]
+        RO[("agent_ro: SOLO<br/>v_sales_enriched e doc_chunks")]
+    end
+    OAI["OpenAI API"]
+    UI -->|"cookie di sessione"| SEC --> API
+    API --> DOM --> OWN
+    API --> AI
+    AI -->|"query fisse"| RO
+    AI -->|"prompt + risultati"| OAI
+</pre>
+  <table>
+    <tr><th>Limite</th><th>Come è imposto</th></tr>
+    <tr><td>Solo il contenuto del database</td><td>strumenti con query fisse; utente <code>agent_ro</code> con <code>SELECT</code> su due relazioni</td></tr>
+    <tr><td>Niente accesso all'esterno</td><td>nessuno strumento di rete; CSP <code>connect-src 'self'</code>; link, immagini e HTML tolti dalle risposte</td></tr>
+    <tr><td>Massimo 20 domande al giorno</td><td>contatore atomico nel database, per utente e giorno; domanda rimborsata se il provider fallisce</td></tr>
+    <tr><td>Niente numeri inventati</td><td>ogni cifra deve comparire nei risultati degli strumenti; una riscrittura, poi un avviso</td></tr>
+    <tr><td>Fuori ambito rifiutato</td><td>classificazione strutturata prima di qualsiasi strumento</td></tr>
+  </table>
+</section>
+
+<section id="avvio">
+  <h2>Avvio rapido</h2>
+  <p class="sub">Servono Java 21, Maven, Node 22 e Docker. I segreti stanno nel file <code>.env</code>, che non viene mai pubblicato.</p>
+<pre><code>git clone https://github.com/Auticad/retail-insight-api.git
+cd retail-insight-api
+cp .env.example .env        # compila DB_PASSWORD, AGENT_DB_PASSWORD, APP_ADMIN_PASSWORD, OPENAI_API_KEY
+docker compose up -d --build
+# apri http://localhost:8080, accedi come admin, poi voce 20 per indicizzare i documenti</code></pre>
+  <p>Senza chiave OpenAI puoi provare la struttura con il server di prova (<code>tools/mock-openai</code>). Dettagli nel <a href="documentazione.html#doc-06">capitolo Installazione e rilascio</a>.</p>
+</section>
+
+<section id="stack">
+  <h2>Tecnologie</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Back-end</h3><p>Java 21 · Spring Boot 4.1 · Spring Security 7 · Spring AI 2.0 · Flyway · Maven</p></div>
+    <div class="card"><h3>Dati</h3><p>PostgreSQL 16 · pgvector (HNSW, coseno) · embedding <code>text-embedding-3-small</code></p></div>
+    <div class="card"><h3>Front-end</h3><p>React 19 · Vite · Tabler · react-markdown · Web Speech API</p></div>
+    <div class="card"><h3>Qualità</h3><p>136 test unitari · 30 di integrazione su PostgreSQL reale · 44 controlli end-to-end · CI con GitHub Actions</p></div>
+    <div class="card"><h3>Rilascio</h3><p>Docker Compose · container <code>retail-insight-pgvector</code> · Dockerfile in tre passaggi</p></div>
+    <div class="card"><h3>Documentazione</h3><p>8 capitoli con 11 grafici Mermaid; <a href="documentazione.html">leggila qui</a></p></div>
+  </div>
+</section>
+
+<section id="limiti">
+  <h2>Che cosa non è stato verificato</h2>
+  <p class="sub">Il codice è stato eseguito contro un server che imita l'API di OpenAI. Sono verificati percorsi, strumenti, controlli, permessi e sicurezza. <strong>Non è stata fatta nessuna prova con la chiave OpenAI reale</strong>: nome del modello, <code>OPENAI_BASE_URL</code> (deve terminare con <code>/v1</code>) e soglia della ricerca nei documenti vanno controllati alla prima esecuzione. Docker e Compose sono scritti ma non sono stati eseguiti nell'ambiente di sviluppo.</p>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Pietro Cammise</h3>
+      <p>Studente di intelligenza artificiale in transizione verso ruoli di Data &amp; BI Analyst, con un passato nella gestione di punti vendita retail. Questo progetto è il terzo passo di un percorso: logica di dominio, agente a riga di comando (<a href="https://github.com/Auticad/retail-insight-agent">retail-insight-agent</a>), applicazione web con Spring AI. Realizzato nel corso Java + AI (docente M. Mincone), dicembre 2026.</p>
+    </div>
+    <div class="card">
+      <h3>Contatti</h3>
+      <p><a href="https://github.com/Auticad">GitHub · Auticad</a><br><a href="https://www.linkedin.com/in/pietrocammise">LinkedIn · pietrocammise</a><br><a href="https://auticad.github.io/cv_cammise/">CV online</a></p>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer><div class="wrap">Retail Insight API · esercizio didattico · licenza MIT · © 2026 Pietro Cammise</div></footer>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict" });
+</script>
+</body>
+</html>

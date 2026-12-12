@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide del corso · retail-insight-api</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#e6a817;--code-bg:#fffdf0;--prompt-bg:#fffbe6;--warn-bg:#fff8e1;--ok:#2e7d32;--ok-bg:#e8f5e9;
+--label-bg:#f5edd8;--flag:#1565c0;--ic-bg:#f0ede8;--ic:#8b4513;--text:#1d1d1d;--muted:#5b5b5b;--line:#e8e2d4}
+*{box-sizing:border-box}
+html{background:#fff}
+body{background:#fff;color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;line-height:1.62;margin:0}
+.page{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+a{color:var(--flag)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+nav.top a{text-decoration:none}
+header.cover{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:26px}
+header.cover .kicker{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:.04em;margin:0}
+header.cover h1{color:var(--accent);font-size:34px;line-height:1.15;margin:6px 0 8px}
+header.cover .sub{font-size:18px;color:#333;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--label-bg);border-radius:4px;padding:2px 9px;font-size:13px}
+h2{color:var(--accent);font-size:25px;line-height:1.25;margin:44px 0 12px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:16px;margin:20px 0 6px}
+p,li{overflow-wrap:break-word}
+.toc{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 18px;margin:20px 0 28px}
+.toc p{margin:0 0 6px;font-weight:600;color:var(--accent)}
+.toc ol{margin:0;padding-left:22px}
+.toc li{margin:2px 0}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--flag)}
+code{font-family:'IBM Plex Mono',monospace;font-size:.88em;background:var(--ic-bg);color:var(--ic);padding:1px 5px;border-radius:3px}
+pre code,.hl code{background:none;color:inherit;padding:0;font-size:inherit}
+.hl{margin:10px 0 18px}
+.hl pre,pre{background:var(--code-bg);border-left:3px solid var(--accent);padding:12px 14px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.5;color:#000;margin:0}
+.code-title{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--label-bg);display:inline-block;padding:1px 10px;margin:14px 0 0;border-radius:4px 4px 0 0}
+.code-title + .hl{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px}
+.tbl{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+thead th{background:var(--accent);color:#fff;font-weight:600}
+tr.excl td{color:#999;text-decoration:line-through}
+.box{border-left:3px solid var(--accent);background:var(--warn-bg);padding:10px 14px;margin:16px 0}
+.box.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+.box.info{border-left-color:var(--flag);background:#eef4fb}
+.box.git{border-left-color:#444;background:#f6f6f4}
+.box-title{font-weight:600;margin:0 0 4px}
+.box > :last-child,.ex > :last-child,.proj > :last-child,.checklist > :last-child{margin-bottom:0}
+.ex{border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:16px 0}
+.ex-head{font-weight:600;margin:0 0 6px}
+.lvl{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px}
+.lvl.base{background:var(--ok-bg);color:var(--ok)}
+.lvl.intermedio{background:var(--label-bg);color:#8a6100}
+.lvl.avanzato{background:#fdecea;color:#b3261e}
+details.sol{margin:10px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;color:var(--flag);font-weight:600;font-size:14.5px}
+details.sol[open] summary{margin-bottom:6px}
+.proj{border:2px solid var(--accent);border-radius:6px;padding:12px 16px;margin:20px 0;background:var(--prompt-bg)}
+.proj-head{font-weight:700;color:#8a6100;margin:0 0 6px}
+.checklist{background:#fff;border:1px dashed var(--accent);padding:10px 16px;margin:18px 0}
+.checklist ul{margin:4px 0;padding-left:20px}
+.flag{color:var(--flag);font-weight:600}
+.mermaid-wrap{border:1px solid var(--line);padding:12px;margin:12px 0 18px;overflow-x:auto;background:#fff}
+.mermaid-wrap pre.mermaid{background:#fff;border:none;font-size:12px;color:#333;margin:0}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+/* Pygments: palette standard */
+.hl .k,.hl .kd,.hl .kn,.hl .kp,.hl .kr,.hl .kt,.hl .kc,.hl .nf,.hl .fm,.hl .ow{color:#b8860b;font-weight:700}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .se,.hl .sd,.hl .si,.hl .sh,.hl .sx,.hl .sa,.hl .dl{color:#2e7d32}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .il,.hl .mo,.hl .mb{color:#b85c00}
+.hl .nv,.hl .vi,.hl .vc,.hl .vg{color:#6a1b9a;font-style:italic}
+.hl .c,.hl .c1,.hl .cm,.hl .cs,.hl .ch,.hl .cp,.hl .cpf{color:#6a6a6a;font-style:italic}
+.hl .nd{color:#1565c0}
+.hl .nt{color:#b8860b;font-weight:700}
+.hl .err{border:none;color:#000}
+.hl a,.hl span{text-decoration:none}
+@media (max-width:600px){.page{padding:18px 16px 40px}header.cover h1{font-size:27px}h2{font-size:21px}}
+@media print{
+ @page{size:A4;margin:12mm 0}
+ body{font-size:11pt}
+ .page{max-width:none;padding:0 12mm}
+ nav.top{display:none}
+ a{color:inherit;text-decoration:none}
+ pre,.hl pre{white-space:pre-wrap;word-break:break-word;font-size:9pt}
+ .hl,.ex,.box,.proj,table,.checklist,details.sol,.code-title{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ h2{break-before:auto}
+}
+h3.part{font-size:20px;color:#8a6100;border-bottom:2px solid var(--accent);padding-bottom:4px;margin:38px 0 14px}
+details.sol>summary{cursor:pointer}
+.sintesi-lista li{margin:3px 0}
+.parere{border:2px solid var(--accent);background:#fffdf0;padding:12px 16px;margin:24px 0}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../index.html">&larr; Presentazione del progetto</a></nav>
+<header class="cover"><p class="kicker">Percorso Java + AI · Guida G</p><h1>Guide del corso</h1>
+<p class="sub">Le tre guide che accompagnano il progetto retail-insight-api: teoria, esercizi, soluzione.</p></header>
+<h2 id="guide">Le tre guide</h2>
+<div class="tbl"><table><thead><tr><th>Guida</th><th>Contenuto</th></tr></thead><tbody>
+<tr><td><a href="07_G_Spring_AI_Teoria.html">Teoria</a></td><td>Spring Boot, Spring AI, OpenAI, RAG, sicurezza, interfaccia, rilascio: solo concetti, con codice reale del progetto.</td></tr>
+<tr><td><a href="07_G_Spring_AI_Esercizi.html">Esercizi e progetto guida</a></td><td>27 esercizi a tre livelli e nove tappe del progetto, con commit e checklist.</td></tr>
+<tr><td><a href="S_G_Soluzione_Guida_G.html">Soluzione</a></td><td>Il progetto completato: procedura, problemi risolti, verificato e non verificato, che cosa resta da fare.</td></tr>
+</tbody></table></div>
+<p>Il codice del progetto è nel <a href="https://github.com/Auticad/retail-insight-api">repository</a>. Le guide sono didattiche: il modello OpenAI reale non è stato provato durante la loro preparazione (vedi la guida Soluzione).</p>
+</div></body></html>

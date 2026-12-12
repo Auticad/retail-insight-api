@@ -1,0 +1,21 @@
+# segreti: mai nel repository
+.env
+.env.*
+!.env.example
+
+# build
+target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# log e file temporanei
+*.log
+__pycache__/
+*.pyc

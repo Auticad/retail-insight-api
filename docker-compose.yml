@@ -1,0 +1,42 @@
+# Retail Insight API: database PostgreSQL con pgvector + applicazione.
+#   docker compose up -d db            -> solo il database (l'applicazione si avvia dall'IDE o con mvn spring-boot:run)
+#   docker compose up -d --build       -> database + applicazione, tutto in container
+# I segreti arrivano dal file .env (copia .env.example): nessuna password è scritta in questo file.
+name: retail-insight
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: retail-insight-pgvector      # nome parlante: indica progetto e contenuto
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-retail}
+      POSTGRES_USER: ${DB_USER:-retail}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?imposta DB_PASSWORD nel file .env}
+    ports:
+      - "127.0.0.1:5432:5432"                    # raggiungibile solo dal tuo computer
+    volumes:
+      - retail-insight-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: retail-insight-api:1.0.0
+    container_name: retail-insight-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # dentro la rete di Docker il database si chiama "db", non "localhost"
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-retail}
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+
+volumes:
+  retail-insight-pgdata:

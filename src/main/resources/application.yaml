@@ -1,0 +1,91 @@
+# Configurazione dell'applicazione. I segreti NON stanno qui: arrivano da variabili d'ambiente (file .env, mai nel repository).
+spring:
+  config:
+    # sviluppo locale: le variabili si leggono anche dal file .env (formato CHIAVE=valore, senza apici); se il file non c'è, nessun errore
+    import: optional:file:.env[.properties]
+  application:
+    name: retail-insight-api
+  datasource:                       # utente proprietario: usato da Flyway e dalle scritture dell'applicazione
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/retail}
+    username: ${DB_USER:retail}
+    password: ${DB_PASSWORD}        # nessun valore predefinito: senza password l'avvio si ferma con un errore chiaro
+  flyway:
+    placeholders:
+      agentPassword: ${AGENT_DB_PASSWORD}
+  ai:
+    openai:
+      # se la chiave manca l'applicazione parte lo stesso e le funzioni AI rispondono 503 (vedi AiGuard)
+      api-key: ${OPENAI_API_KEY:not-configured}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        table-name: doc_chunks
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        initialize-schema: false     # lo schema lo crea Flyway (V4)
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: never # lo schema lo crea Flyway (V3)
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: RETAIL_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}   # true dietro HTTPS
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  read-only-datasource:               # utente agent_ro: SELECT su v_sales_enriched e doc_chunks, nient'altro
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/retail}
+    username: agent_ro
+    password: ${AGENT_DB_PASSWORD}
+  bootstrap:
+    admin-username: ${APP_ADMIN_USERNAME:admin}
+    admin-password: ${APP_ADMIN_PASSWORD:}   # almeno 12 caratteri; se vuota non si crea nessun amministratore
+    user-username: ${APP_USER_USERNAME:}
+    user-password: ${APP_USER_PASSWORD:}
+  security:
+    max-failed-attempts: 5
+    lock-minutes: 15
+  limits:
+    timezone: Europe/Rome
+    chat-questions-per-day: ${CHAT_QUESTIONS_PER_DAY:20}   # domande al chatbot (voci 19 e 21), per utente
+    ai-jobs-per-day: ${AI_JOBS_PER_DAY:30}                 # report AI (voci 16, 17, 18), per utente
+    max-question-chars: 500
+  data:
+    sales-csv: ${SALES_CSV:data/sales.csv}
+    reviews-csv: ${REVIEWS_CSV:data/reviews.csv}
+    import-on-start: true             # se la tabella sales è vuota, la riempie dal CSV all'avvio
+  rag:
+    docs-dir: ${DOCS_DIR:knowledge/company}
+    top-k: 4
+    min-score: ${RAG_MIN_SCORE:0.30}  # da calibrare con i documenti reali (vedi documentazione/07-test-e-valutazione.md)

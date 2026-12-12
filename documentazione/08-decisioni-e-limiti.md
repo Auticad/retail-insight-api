@@ -1,0 +1,39 @@
+# 8. Decisioni e limiti
+
+## Sintesi
+
+Le scelte seguono un criterio: ciò che dev'essere garantito lo garantisce il codice o il database, non il modello. Dove una scelta ha un costo, è scritto qui.
+
+## Decisioni
+
+| # | Decisione | Alternativa scartata | Motivo | Costo |
+|---|---|---|---|---|
+| 1 | Strumenti con query fisse per il chatbot | Text-to-SQL scritto dal modello | un'interrogazione generata non si può dimostrare sicura; con query fisse l'insieme delle risposte possibili è finito e testabile | il chatbot sa rispondere solo a ciò che gli strumenti coprono |
+| 2 | Utente `agent_ro` con `SELECT` su due relazioni | un solo utente con controlli nel codice | un errore di programmazione non può allargare i permessi | due `DataSource` da gestire |
+| 3 | Router strutturato prima degli strumenti | un unico prompt «rispondi solo su…» | il rifiuto costa una sola chiamata e non espone gli strumenti | un modello può classificare male |
+| 4 | Controllo dei numeri sull'output | fidarsi del testo | le cifre sbagliate sono il difetto più dannoso in un report | non coglie cifre giuste attribuite alla cosa sbagliata |
+| 5 | Quota nel database | contatore in memoria | sopravvive ai riavvii, vale su più istanze, l'incremento è atomico | una scrittura in più per domanda |
+| 6 | Sessione con cookie `HttpOnly` + CSRF | JWT nel `localStorage` | il token non è leggibile da JavaScript, quindi non rubabile con XSS; l'applicazione è una sola, non serve un token portabile | stato di sessione sul server |
+| 7 | Web Speech API del browser | servizio vocale di OpenAI | nessun costo, nessuna chiave, nessun audio che passa dal nostro server | qualità e disponibilità dipendono dal browser; in Chrome l'audio va ai server del browser |
+| 8 | OpenAI per chat ed embedding | Ollama locale | richiesta dell'esercizio; un unico fornitore semplifica la configurazione | costo per token, dati inviati a un servizio esterno |
+| 9 | Nessuna temperatura impostata | `temperature` fissa | i modelli gpt-5 non la accettano (documentazione Spring AI) | meno controllo sulla variabilità |
+| 10 | `docs/` riservata a GitHub Pages; documenti aziendali in `knowledge/` | tutto in `docs/` | Pages pubblica `docs/`: i documenti da indicizzare non devono finire sul sito | — |
+| 11 | Catalogo e scorte in memoria | tabelle di inventario | è la logica del corso, riusata dall'agente a riga di comando | si azzerano al riavvio |
+
+## Limiti noti
+
+1. **Verifica con OpenAI reale non eseguita.** Nome del modello, `OPENAI_BASE_URL` e soglia `RAG_MIN_SCORE` vanno controllati alla prima esecuzione ([procedura](07-test-e-valutazione.md)).
+2. **Docker e Compose non sono stati eseguiti** nell'ambiente in cui il progetto è stato scritto: `Dockerfile`, `docker-compose.yml` e il workflow CI sono scritti ma non provati. L'applicazione e il database (PostgreSQL 16 con pgvector) sono invece stati eseguiti senza Docker.
+3. **Il filtro del fuori ambito è probabilistico.** Le garanzie rigide sono: nessuno strumento di rete, nessun SQL libero, permessi del database.
+4. **Un solo nodo.** Il blocco dopo i tentativi e le quote sono nel database e reggono più istanze; le sessioni no (sono in memoria): per più istanze servirebbe Spring Session.
+5. **Dati di prova.** Vendite e recensioni sono generate per l'esercizio; i documenti aziendali sono di fantasia.
+6. **Accessibilità e telefono.** L'interfaccia è responsive (Tabler) ma non è stata verificata con uno screen reader.
+
+## Possibili sviluppi (SMART)
+
+| Obiettivo | Misura di riuscita | Scadenza indicativa |
+|---|---|---|
+| Valutare il chatbot con il modello reale | 20 domande, ≥ 90% corrette secondo i criteri di [documentazione/07](07-test-e-valutazione.md) | prima esecuzione con la chiave |
+| Aggiungere uno strumento per la ricerca prodotto | 3 nuove domande coperte, test `ChatServiceIT` aggiunto | 1 settimana |
+| Spring Session su PostgreSQL | due istanze dietro lo stesso proxy mantengono la sessione | 1 settimana |
+| Streaming delle risposte | primo carattere visibile in meno di 2 secondi | 2 settimane |
