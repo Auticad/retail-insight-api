@@ -10,6 +10,7 @@ Applicazione web didattica su vendite di una catena di negozi: **29 funzioni** s
 ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-lightgrey)
 
 > Esercizio del corso Java + AI (docente M. Mincone). Non è un prodotto: i dati sono di prova e i limiti sono scelti per tenere sotto controllo il costo di un esercizio.
+> Evoluzione di [retail-insight-agent](https://github.com/Auticad/retail-insight-agent): lo stesso dominio e le stesse idee (agente con strumenti, RAG con pgvector, risposte verificate), che là girano da riga di comando con un modello locale (Ollama) e qui diventano un'applicazione web con Spring AI e OpenAI.
 
 ## In breve
 
