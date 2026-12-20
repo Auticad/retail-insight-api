@@ -28,7 +28,7 @@ Le scelte seguono un criterio: ciò che dev'essere garantito lo garantisce il co
 
 ## Limiti noti
 
-1. **Verifica con OpenAI reale non eseguita.** Nome del modello, `OPENAI_BASE_URL` e soglia `RAG_MIN_SCORE` vanno controllati alla prima esecuzione ([procedura](07-test-e-valutazione.md)).
+1. **Verifica con OpenAI reale parziale.** Le funzioni AI della versione 1.0.1 sono state provate dall'autore con il servizio reale (modello, `OPENAI_BASE_URL` e formati hanno funzionato dopo la correzione di `reasoning-effort`). Non sono state provate le quattro funzioni AI della 1.1, non c'è una valutazione sistematica della qualità e `RAG_MIN_SCORE` non è tarata ([procedura](07-test-e-valutazione.md)).
 2. **Docker e Compose non sono stati eseguiti** nell'ambiente in cui il progetto è stato scritto: `Dockerfile`, `docker-compose.yml` e il workflow CI sono scritti ma non provati. L'applicazione e il database (PostgreSQL 16 con pgvector) sono invece stati eseguiti senza Docker.
 3. **Il filtro del fuori ambito è probabilistico.** Le garanzie rigide sono: nessuno strumento di rete, nessun SQL libero, permessi del database.
 4. **Un solo nodo.** Il blocco dopo i tentativi e le quote sono nel database e reggono più istanze; le sessioni no (sono in memoria): per più istanze servirebbe Spring Session.
@@ -41,7 +41,7 @@ Le scelte seguono un criterio: ciò che dev'essere garantito lo garantisce il co
 
 | Obiettivo | Misura di riuscita | Scadenza indicativa |
 |---|---|---|
-| Valutare il chatbot con il modello reale | 20 domande, ≥ 90% corrette secondo i criteri di [documentazione/07](07-test-e-valutazione.md) | prima esecuzione con la chiave |
+| Valutare il chatbot con il modello reale | 20 domande, ≥ 90% corrette secondo i criteri di [documentazione/07](07-test-e-valutazione.md) | con la chiave reale (non ancora eseguita) |
 | Aggiungere uno strumento per la ricerca prodotto | 3 nuove domande coperte, test `ChatServiceIT` aggiunto | 1 settimana |
 | Spring Session su PostgreSQL | due istanze dietro lo stesso proxy mantengono la sessione | 1 settimana |
 | Streaming delle risposte | primo carattere visibile in meno di 2 secondi | 2 settimane |

@@ -158,7 +158,7 @@ docker compose up -d --build
 
 <section id="limiti">
   <h2>Che cosa non è stato verificato</h2>
-  <p class="sub">Il codice è stato eseguito contro un server che imita l'API di OpenAI. Sono verificati percorsi, strumenti, controlli, permessi e sicurezza. <strong>Non è stata fatta nessuna prova con la chiave OpenAI reale</strong>: nome del modello, <code>OPENAI_BASE_URL</code> (deve terminare con <code>/v1</code>) e soglia della ricerca nei documenti vanno controllati alla prima esecuzione. Docker e Compose sono scritti ma non sono stati eseguiti nell'ambiente di sviluppo.</p>
+  <p class="sub">I test automatici, i controlli end-to-end e gli screenshot usano un server che imita l'API di OpenAI: verificano percorsi, strumenti, controlli, permessi e sicurezza, non la qualità delle risposte del modello. <strong>Chiave OpenAI reale</strong>: le funzioni AI della versione 1.0.1 sono state provate dall'autore con il modello <code>gpt-6-luna</code> (il primo uso ha mostrato un difetto, corretto e riconfermato); le quattro funzioni AI aggiunte nella 1.1 non sono state provate con il servizio reale, non c'è una valutazione sistematica della qualità e la soglia della ricerca nei documenti non è tarata. Docker e Compose sono scritti ma non sono stati eseguiti nell'ambiente di sviluppo.</p>
 </section>
 
 <section id="about">

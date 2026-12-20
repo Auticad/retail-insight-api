@@ -19,7 +19,7 @@ Applicazione web didattica su vendite di una catena di negozi: **29 funzioni** s
 | **Che cosa fa** | Catalogo, KPI, sconti, promozioni, report per negozio / prodotto / categoria con confronto a parità di perimetro (LFL), calcolatrice commerciale, soglia di riordino, bacheca avvisi, registro attività, export CSV, vendita al banco; briefing del giorno, anomalie di incasso, ricerca nei documenti, bozza di avviso, commenti e report generati con Spring AI e OpenAI; chatbot su dati e documenti aziendali. Dati di prova su tre anni (dicembre 2023 – novembre 2026) |
 | **Come è fatto** | Spring Boot 4.1 · Spring AI 2.0 · PostgreSQL 16 con pgvector · Flyway · React 19 + Tabler · Docker Compose |
 | **Dove la sicurezza conta** | Login con sessione e CSRF, password con BCrypt, blocco dopo 5 tentativi, utente del database a sola lettura per il chatbot, nessuna chiamata verso l'esterno dagli strumenti del chatbot |
-| **Stato della verifica** | 177 test unitari e 47 di integrazione su PostgreSQL reale; 67 controlli end-to-end con un server OpenAI simulato. **Mai provato con la chiave OpenAI reale**: vedi [Limiti noti](#limiti-noti) |
+| **Stato della verifica** | 177 test unitari e 47 di integrazione su PostgreSQL reale; 67 controlli end-to-end con un server OpenAI simulato. **Chiave OpenAI reale**: le funzioni AI della versione 1.0.1 sono state provate dall'autore; quelle aggiunte nella 1.1 e la qualità delle risposte non ancora: vedi [Limiti noti](#limiti-noti) |
 
 ## Screenshot
 
@@ -251,7 +251,7 @@ Sito con presentazione e guide del corso: <https://auticad.github.io/retail-insi
 
 ## Limiti noti
 
-- **Nessuna prova con la chiave OpenAI reale.** Il codice è stato eseguito contro un server che imita l'API: sono verificati i percorsi delle richieste, gli strumenti, i controlli e la sicurezza, non la qualità delle risposte del modello. Da controllare alla prima esecuzione: `OPENAI_BASE_URL` con `/v1`, nome del modello, soglia `RAG_MIN_SCORE`.
+- **Prova con la chiave OpenAI reale limitata alla versione 1.0.1.** Le funzioni AI della 1.0.1 (tra cui assistente e agente) sono state provate dall'autore con il servizio reale e il modello `gpt-6-luna`: il primo uso ha mostrato un difetto (con questo modello le funzioni con strumenti richiedono `reasoning-effort: none`), corretto e poi riconfermato. Non sono state provate con il servizio reale le quattro funzioni AI aggiunte nella 1.1 (briefing del giorno, commento alle anomalie, ricerca nei documenti, bozza di avviso). Non c'è una valutazione sistematica della qualità delle risposte e la soglia `RAG_MIN_SCORE` (0,30) non è tarata. I test automatici, i controlli end-to-end e gli screenshot usano il server simulato.
 - Catalogo e scorte stanno in memoria: si azzerano al riavvio (scelta didattica).
 - La funzione «Meteo e vendite» usa l'API pubblica Open-Meteo (rete esterna, a differenza del chatbot).
 - La dettatura vocale dipende dal browser (Chrome, Edge, Safari); la lettura ad alta voce usa le voci installate nel sistema.

@@ -1080,7 +1080,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <h2>Che cosa i test non dimostrano</h2>
 <ul>
 <li>Che <code>gpt-6-luna</code> (o altro modello) scelga lo strumento giusto, rispetti il formato strutturato del router o scriva bene in italiano.</li>
-<li>Che <code>OPENAI_BASE_URL</code> e il percorso delle richieste siano giusti con il servizio reale: con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 il percorso osservato contro il server di prova è <code>base-url + /chat/completions</code>, quindi l'indirizzo deve contenere <code>/v1</code>.</li>
+<li>Il percorso delle richieste: con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 il percorso osservato contro il server di prova è <code>base-url + /chat/completions</code>, quindi l'indirizzo deve contenere <code>/v1</code>. Con il servizio reale l'impostazione ha funzionato nell'uso dell'autore sulla versione 1.0.1.</li>
 <li>Che la soglia <code>RAG_MIN_SCORE=0.30</code> separi bene documenti pertinenti e non: il valore di partenza è una stima.</li>
 <li>Il comportamento sotto carico, e la dettatura vocale nei browser reali.</li>
 </ul>
@@ -1252,7 +1252,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 </table>
 <h2>Limiti noti</h2>
 <ol>
-<li><strong>Verifica con OpenAI reale non eseguita.</strong> Nome del modello, <code>OPENAI_BASE_URL</code> e soglia <code>RAG_MIN_SCORE</code> vanno controllati alla prima esecuzione (<a href="#doc-07">procedura</a>).</li>
+<li><strong>Verifica con OpenAI reale parziale.</strong> Le funzioni AI della versione 1.0.1 sono state provate dall'autore con il servizio reale (modello, <code>OPENAI_BASE_URL</code> e formati hanno funzionato dopo la correzione di <code>reasoning-effort</code>). Non sono state provate le quattro funzioni AI della 1.1, non c'è una valutazione sistematica della qualità e <code>RAG_MIN_SCORE</code> non è tarata (<a href="#doc-07">procedura</a>).</li>
 <li><strong>Docker e Compose non sono stati eseguiti</strong> nell'ambiente in cui il progetto è stato scritto: <code>Dockerfile</code>, <code>docker-compose.yml</code> e il workflow CI sono scritti ma non provati. L'applicazione e il database (PostgreSQL 16 con pgvector) sono invece stati eseguiti senza Docker.</li>
 <li><strong>Il filtro del fuori ambito è probabilistico.</strong> Le garanzie rigide sono: nessuno strumento di rete, nessun SQL libero, permessi del database.</li>
 <li><strong>Un solo nodo.</strong> Il blocco dopo i tentativi e le quote sono nel database e reggono più istanze; le sessioni no (sono in memoria): per più istanze servirebbe Spring Session.</li>
@@ -1274,7 +1274,7 @@ TEST_DB_USER=retail TEST_DB_PASSWORD=... mvn verify
 <tr>
 <td>Valutare il chatbot con il modello reale</td>
 <td>20 domande, ≥ 90% corrette secondo i criteri di <a href="#doc-07">documentazione/07</a></td>
-<td>prima esecuzione con la chiave</td>
+<td>con la chiave reale (non ancora eseguita)</td>
 </tr>
 <tr>
 <td>Aggiungere uno strumento per la ricerca prodotto</td>

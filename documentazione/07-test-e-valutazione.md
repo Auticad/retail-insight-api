@@ -40,7 +40,7 @@ Senza `TEST_DB_URL` i test `*IT` vengono saltati (non falliscono). Lo schema del
 ## Che cosa i test non dimostrano
 
 - Che `gpt-6-luna` (o altro modello) scelga lo strumento giusto, rispetti il formato strutturato del router o scriva bene in italiano.
-- Che `OPENAI_BASE_URL` e il percorso delle richieste siano giusti con il servizio reale: con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 il percorso osservato contro il server di prova è `base-url + /chat/completions`, quindi l'indirizzo deve contenere `/v1`.
+- Il percorso delle richieste: con l'SDK ufficiale di OpenAI usato da Spring AI 2.0.3 il percorso osservato contro il server di prova è `base-url + /chat/completions`, quindi l'indirizzo deve contenere `/v1`. Con il servizio reale l'impostazione ha funzionato nell'uso dell'autore sulla versione 1.0.1.
 - Che la soglia `RAG_MIN_SCORE=0.30` separi bene documenti pertinenti e non: il valore di partenza è una stima.
 - Il comportamento sotto carico, e la dettatura vocale nei browser reali.
 
