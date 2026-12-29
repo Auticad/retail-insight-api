@@ -182,7 +182,7 @@ Tutte le impostazioni sono variabili d'ambiente (o righe del file `.env`, mai pu
 
 | Variabile | Significato | Predefinito |
 |---|---|---|
-| `OPENAI_API_KEY` | chiave OpenAI; senza, le funzioni AI rispondono 503 e il resto funziona | vuota |
+| `OPENAI_API_KEY` | chiave OpenAI, meglio come variabile d'ambiente del computer (vale più del `.env`); senza, le funzioni AI rispondono 503 e il resto funziona | vuota |
 | `OPENAI_BASE_URL` | **deve terminare con `/v1`** | `https://api.openai.com/v1` |
 | `OPENAI_CHAT_MODEL` | modello di chat | `gpt-6-luna` |
 | `OPENAI_REASONING_EFFORT` | ragionamento del modello; con `gpt-6-luna` l'assistente e l'agente (Chat Completions con strumenti) richiedono `none` | `none` |
